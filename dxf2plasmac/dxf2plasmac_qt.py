@@ -3,7 +3,7 @@ import os
 import sys
 from pathlib import Path
 
-from PyQt5.QtCore import (
+from qtpy.QtCore import (
     QPointF,
     QRectF,
     QSettings,
@@ -11,7 +11,7 @@ from PyQt5.QtCore import (
     Qt,
     QTimer,
 )
-from PyQt5.QtGui import (
+from qtpy.QtGui import (
     QBrush,
     QColor,
     QCursor,
@@ -22,7 +22,7 @@ from PyQt5.QtGui import (
     QPen,
     QPixmap,
 )
-from PyQt5.QtWidgets import (
+from qtpy.QtWidgets import (
     QAction,
     QApplication,
     QCheckBox,

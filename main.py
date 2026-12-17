@@ -2,13 +2,13 @@ import os
 import sys
 from pathlib import Path
 
-from PyQt5.QtCore import (
+from qtpy.QtCore import (
     QSettings,
     QSize,
     Qt,
 )
-from PyQt5.QtGui import QColor
-from PyQt5.QtWidgets import (
+from qtpy.QtGui import QColor
+from qtpy.QtWidgets import (
     QApplication,
     QCheckBox,
     QColorDialog,
@@ -30,7 +30,7 @@ from PyQt5.QtWidgets import (
 )
 from typing_extensions import override
 
-from dxf2plasmac.dxf2plasmac_qt5 import DXFGUI
+from dxf2plasmac.dxf2plasmac_qt import DXFGUI
 
 
 def get_asset_path(relative_path: str) -> str:

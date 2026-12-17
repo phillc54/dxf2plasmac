@@ -8,12 +8,21 @@ version = "0.1.0"
 [tasks]
 
 [dependencies]
+#qt 5
 python = "3.11.2.*"
 numpy = "1.24.2.*"
 shapely = "2.0.7.*"
 pyqt = "5.15.9.*"
 pyinstaller = ">=6.22.3,<7"
+qtpy = ">=2.4.3,<3"
+# qt6
+# python = "3.13.5.*"
+# shapely = "2.1.0.*"
+# ezdxf = "1.4.1.*"
 
 [pypi-dependencies]
+#qt 5
 ezdxf = "==1.4.0"
 pyqt5-stubs = ">=5.15.6.0, <6"
+# qt6
+# pyqt6 = "==6.9.0"
