@@ -103,7 +103,7 @@ class MainWindow(QMainWindow):
         ''' right align combobox '''
         widget.setEditable(True)
         line_edit = widget.lineEdit()
-        line_edit.setAlignment(Qt.AlignRight)
+        line_edit.setAlignment(Qt.AlignmentFlag.AlignRight)
         line_edit.setReadOnly(True)
 
     def create_prefs_frame(self):
@@ -114,17 +114,17 @@ class MainWindow(QMainWindow):
         pf_layout = QVBoxLayout(pf)
         # smaller centered frame to contain the widgets
         prefs = QFrame()
-        pf_layout.addWidget(prefs, alignment=Qt.AlignCenter)
+        pf_layout.addWidget(prefs, alignment=Qt.AlignmentFlag.AlignCenter)
         # grid layout for widgets
         layout= QGridLayout(prefs)
         row = 0
         # parameter widgets
         params = QLabel('Parameters')
-        params.setAlignment(Qt.AlignHCenter | Qt.AlignVCenter)
+        params.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(params, row, 0, 1, 2)
         row += 1
         units = QLabel('Units')
-        units.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        units.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(units, row, 0)
         self.units = QComboBox()
         self.units.addItems(['metric', 'imperial'])
@@ -132,7 +132,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.units, row, 1)
         row += 1
         precision = QLabel('Precision')
-        precision.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        precision.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(precision, row, 0)
         self.precision = QComboBox()
         self.precision.addItems(['2', '3', '4', '5', '6'])
@@ -140,19 +140,19 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.precision, row, 1)
         row += 1
         lead_length = QLabel('Lead-in Length')
-        lead_length.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        lead_length.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(lead_length, row, 0)
         self.lead_length = QDoubleSpinBox()
         layout.addWidget(self.lead_length, row, 1)
         row += 1
         lead_angle = QLabel('Lead-in Angle')
-        lead_angle.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        lead_angle.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(lead_angle, row, 0)
         self.lead_angle = QSpinBox()
         layout.addWidget(self.lead_angle, row, 1)
         row += 1
         lead_type = QLabel('Lead-in Type')
-        lead_type.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        lead_type.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(lead_type, row, 0)
         self.lead_type = QComboBox()
         self.lead_type.addItems(['line', 'arc'])
@@ -160,35 +160,35 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.lead_type, row, 1)
         row += 1
         small_hole = QLabel('Small Hole Dimeter')
-        small_hole.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        small_hole.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(small_hole, row, 0)
         self.small_hole = QDoubleSpinBox()
         layout.addWidget(self.small_hole, row, 1)
         row += 1
         scribeL = QLabel('Scribe Enable')
-        scribeL.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        scribeL.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(scribeL, row, 0)
         self.scribe_enable = QCheckBox()
         self.scribe_enable.setChecked(False)
         layout.addWidget(self.scribe_enable, row, 1)
         row += 1
         flattening = QLabel('Arc Flattening Distance')
-        flattening.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        flattening.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(flattening, row, 0)
         self.flattening = QDoubleSpinBox()
         self.flattening.setDecimals(int(self.precision.currentText()) + 1)
         layout.addWidget(self.flattening, row, 1)
         row += 1
         gap = QLabel('Gap Tolerance')
-        gap.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        gap.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(gap, row, 0)
         self.gap = QDoubleSpinBox()
         self.gap.setDecimals(int(self.precision.currentText()) + 1)
-        layout.addWidget(self.gap,row, 1)
+        layout.addWidget(self.gap, row, 1)
         # material widgets
         row += 1
         materials = QLabel('Material File')
-        materials.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        materials.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(materials, row, 0)
         self.materials = QPushButton()
         self.materials.clicked.connect(self.set_material_file)
@@ -220,11 +220,11 @@ class MainWindow(QMainWindow):
         # color widgets
         row = 0
         colors = QLabel('Colors')
-        colors.setAlignment(Qt.AlignHCenter | Qt.AlignVCenter)
+        colors.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(colors, row, 3, 1, 2)
         row += 1
         canvas = QLabel('Canvas Back')
-        canvas.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        canvas.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(canvas, row, 3)
         self.canvas = QPushButton()
         self.canvas.clicked.connect(self.change_color)
@@ -232,7 +232,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.canvas, row, 4)
         row += 1
         rapid = QLabel('Rapid Move')
-        rapid.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        rapid.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(rapid, row, 3)
         self.rapid = QPushButton()
         self.rapid.clicked.connect(self.change_color)
@@ -240,7 +240,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.rapid, row, 4)
         row += 1
         internal = QLabel('Internal Cut')
-        internal.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        internal.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(internal, row, 3)
         self.internal = QPushButton()
         self.internal.clicked.connect(self.change_color)
@@ -248,7 +248,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.internal, row, 4)
         row += 1
         external = QLabel('External Cut')
-        external.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        external.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(external, row, 3)
         self.external = QPushButton()
         self.external.clicked.connect(self.change_color)
@@ -256,7 +256,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.external, row, 4)
         row += 1
         shape = QLabel('Original Shape')
-        shape.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        shape.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(shape, row, 3)
         self.shape = QPushButton()
         self.shape.clicked.connect(self.change_color)
@@ -264,7 +264,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.shape, row, 4)
         row += 1
         spot = QLabel('Spotting')
-        spot.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        spot.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(spot, row, 3)
         self.spot = QPushButton()
         self.spot.clicked.connect(self.change_color)
@@ -272,7 +272,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.spot, row, 4)
         row += 1
         self.scribeL = QLabel('Scribing')
-        self.scribeL.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.scribeL.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(self.scribeL, row, 3)
         self.scribe = QPushButton()
         self.scribe.clicked.connect(self.change_color)
@@ -283,7 +283,7 @@ class MainWindow(QMainWindow):
             self.scribe.hide()
         row += 1
         leadin = QLabel('Lead-in')
-        leadin.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        leadin.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(leadin, row, 3)
         self.leadin = QPushButton()
         self.leadin.clicked.connect(self.change_color)
@@ -291,7 +291,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.leadin, row, 4)
         row += 1
         invalid = QLabel('Invalid')
-        invalid.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        invalid.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(invalid, row, 3)
         self.invalid = QPushButton()
         self.invalid.clicked.connect(self.change_color)
@@ -350,6 +350,7 @@ class MainWindow(QMainWindow):
         self.dxf_gui.cut_color_internal = self.internal.text()
         self.dxf_gui.cut_color_external = self.external.text()
         self.dxf_gui.spot_color = self.spot.text()
+        self.dxf_gui.scribe_color = self.scribe.text()
         self.dxf_gui.shape_color = self.shape.text()
         self.dxf_gui.leadin_color = self.leadin.text()
         self.dxf_gui.invalid_color = self.invalid.text()
@@ -515,4 +516,4 @@ if __name__ == '__main__':
     """)
     window = MainWindow()
     window.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
