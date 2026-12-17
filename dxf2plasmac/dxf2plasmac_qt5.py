@@ -322,6 +322,9 @@ class DXFGUI(QStackedWidget):
         self.D2P.reload_file()
         if self.error_check():
             return
+        self.create_layer_widgets()
+        post = 'in' if self.D2P.units == 'imperial' else 'mm'
+        self.status.setText(f'dxf file: {Path(self.D2P.loaded_file).name}     Size: {self.D2P.size[0]}{post} x {self.D2P.size[1]}{post}')
         # self.new_file = True # if we want to zoom all after reload
         self.do_plot()
 
@@ -1028,12 +1031,13 @@ class DXFGUI(QStackedWidget):
         self.show_spots.stateChanged.connect(self.hide_paths_by_tag)
         self.show_spots.setToolTip(view_tt)
         view_layout.addWidget(self.show_spots)
-        if self.D2P.scribe:
-            self.show_scribes = QCheckBox(' Scribe Segments')
-            self.show_scribes.setChecked(True)
-            self.show_scribes.stateChanged.connect(self.hide_paths_by_tag)
-            self.show_scribes.setToolTip(view_tt)
-            view_layout.addWidget(self.show_scribes)
+        self.show_scribes = QCheckBox(' Scribe Segments')
+        self.show_scribes.setChecked(True)
+        self.show_scribes.stateChanged.connect(self.hide_paths_by_tag)
+        self.show_scribes.setToolTip(view_tt)
+        view_layout.addWidget(self.show_scribes)
+        if not self.D2P.scribe:
+            self.show_scribes.hide()
         self.show_shapes = QCheckBox(' Shapes')
         self.show_shapes.setChecked(True)
         self.show_shapes.stateChanged.connect(self.hide_paths_by_tag)
