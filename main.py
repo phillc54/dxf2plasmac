@@ -28,10 +28,13 @@ from qtpy.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from typing_extensions import override
 
 from dxf2plasmac.dxf2plasmac_qt import DXFGUI
 
+if sys.version_info >= (3, 12):
+    from typing import override  # pyright: ignore[reportUnreachable]
+else:
+    from typing_extensions import override
 
 def get_asset_path(relative_path: str) -> str:
     ''' resolves paths for local pixi development and compiled pyinstaller bundles '''

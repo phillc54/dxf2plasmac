@@ -1,5 +1,6 @@
 import math
 import pickle
+import sys
 from datetime import datetime
 from itertools import chain as ichain
 from pathlib import Path
@@ -18,12 +19,26 @@ from ezdxf.lldxf.const import DXFError, DXFStructureError
 from ezdxf.math import Matrix44, Vec2, is_point_in_polygon_2d
 from ezdxf.path import Path as ezPath
 from ezdxf.path import make_path
+from qtpy import API_NAME
 from shapely import BufferJoinStyle
 from shapely.geometry import MultiPolygon, Polygon
 
-VERSION = '2.0.0' # Dec 17 2026
-epsilon = 1e-6
-join_style = BufferJoinStyle.round # round, mitre, or bevel
+if sys.version_info >= (3, 12):
+    from typing import override  # pyright: ignore[reportUnreachable]
+else:
+    from typing_extensions import override
+
+VERSION = '2.0.1' # Dec 17 2026
+EPSILON = 1e-6
+JOIN_STYLE = BufferJoinStyle.round # round, mitre, or bevel
+
+class NumpyPickle(pickle.Unpickler):
+    ''' allows use of either numpy v1 or v2 in pickle files '''
+    @override
+    def find_class(self, module, name):
+        if module.startswith("numpy._core") and API_NAME == 'PyQt5':
+            module = module.replace("numpy._core", "numpy.core", 1)
+        return super().find_class(module, name)
 
 class DXF2Plasmac:
     def __init__(self, units='metric', scribe=False):
@@ -131,7 +146,7 @@ class DXF2Plasmac:
         self.loaded_file = file
         try:
             with open(file, 'rb') as f:
-                data = pickle.load(f)
+                data = NumpyPickle(f).load()
             self.doc = data['doc']
             self.paths = data['paths']
             self.shape_points = data['shape_points']
@@ -640,7 +655,7 @@ class DXF2Plasmac:
             # offset every vertex and set cut direction if this is a closed cut
             if mode == 'cut' and path.is_closed:
                 poly = Polygon(vertices).buffer(0)
-                offset_poly = cast(Polygon | MultiPolygon, poly.buffer(offset, join_style=join_style))
+                offset_poly = cast(Polygon | MultiPolygon, poly.buffer(offset, join_style=JOIN_STYLE))
                 if offset_poly.is_empty:
                     warning.append(f"Shape {path_num} is too constricted to offset")
                     return None
@@ -724,7 +739,7 @@ class DXF2Plasmac:
                         if default:
                             poly = Polygon(vertices)
                             o = offset * 0.95 if external_cut else offset * -0.95
-                            leadin_poly: Polygon | MultiPolygon = poly.buffer(o, join_style=join_style)
+                            leadin_poly: Polygon | MultiPolygon = poly.buffer(o, join_style=JOIN_STYLE)
                             side = -1 if external_cut else 1
                             valid = False
                             # some small shapes may be split
@@ -747,7 +762,7 @@ class DXF2Plasmac:
                             # this run didn't work
                             if idx >= len(segments):
                                 # less than kerf away so fail
-                                if offset - float(self.kerf) < epsilon:
+                                if offset - float(self.kerf) < EPSILON:
                                     warning.append(f"Could not find valid lead-in for cut {path_num}")
                                     self.sequences[layer]['lead-in'][path_num]['valid'] = False
                                     idx = 2

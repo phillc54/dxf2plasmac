@@ -8,5 +8,15 @@
     "label": "Run Main",
     "command": "pixi run python3 main.py",
     "save" : "current"
+  },
+  {
+    "label": "Run Main Qt5",
+    "command": "pixi run -e qt5 python3 main.py",
+    "save" : "current"
+  },
+  {
+    "label": "Run Main Qt6",
+    "command": "pixi run -e qt6 python3 main.py",
+    "save" : "current"
   }
 ]

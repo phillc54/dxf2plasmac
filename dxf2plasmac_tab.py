@@ -42,6 +42,7 @@ if hasattr(self.w, 'main_tab_widget'):
         from qtplasmac_handler import hal as HAL # isort: skip # pyright: ignore[reportMissingImports]
         # import import the base gui file
         from dxf2plasmac.dxf2plasmac_qt import DXFGUI
+
         # units are needed to instantiate dxf2plasmac
         units = 'imperial' if self.units in ['in', 'inch'] else 'metric'
 

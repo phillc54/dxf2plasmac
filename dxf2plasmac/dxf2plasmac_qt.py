@@ -52,9 +52,13 @@ from qtpy.QtWidgets import (
     QWidget,
     QWidgetAction,
 )
-from typing_extensions import override
 
 from . import dxf2plasmac
+
+if sys.version_info >= (3, 12):
+    from typing import override  # pyright: ignore[reportUnreachable]
+else:
+    from typing_extensions import override
 
 TAG_LAYER    = 0
 TAG_MODE     = 1
