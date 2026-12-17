@@ -1,3 +1,7 @@
+1.3.4
+    redefine layer widget on reload
+    instantiate show_scribes whether it is used or not
+
 1.3.3
     add dxf points to spot layer
 
