@@ -3,6 +3,7 @@ import os
 import sys
 from pathlib import Path
 
+from qtpy import API_NAME
 from qtpy.QtCore import (
     QPointF,
     QRectF,
@@ -256,6 +257,7 @@ class DXFGUI(QStackedWidget):
         self.D2P.small_hole_type = 1 if self.hole_check.isChecked() else 0
         self.D2P.spot_diameter = self.spot_size.value()
         self.initialized = True
+        print(f"PyQt version: {API_NAME}")
 
     @override
     def hideEvent(self, a0):
@@ -287,7 +289,7 @@ class DXFGUI(QStackedWidget):
         if file:
             QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
             self.set_checkbuttons()
-            self.status.setText(f'dxf file: {Path(file).name}')
+            self.status.setText(f"dxf file: {Path(file).name}")
             self.current_path = str(Path(file).parent)
             self.new_file = True
             self.D2P.open_dxf(file)
@@ -295,7 +297,7 @@ class DXFGUI(QStackedWidget):
                 return
             self.create_layer_widgets()
             post = 'in' if self.D2P.units == 'imperial' else 'mm'
-            self.status.setText(f'dxf file: {Path(file).name}     Size: {self.D2P.size[0]}{post} x {self.D2P.size[1]}{post}')
+            self.status.setText(f"dxf file: {Path(file).name}     Size: {self.D2P.size[0]}{post} x {self.D2P.size[1]}{post}")
             self.do_plot()
 
     def export_gcode(self):
@@ -304,7 +306,7 @@ class DXFGUI(QStackedWidget):
         file, _ = QFileDialog.getSaveFileName(
             self,
             'Save GCode File',
-            f'{path}.ngc',
+            f"{path}.ngc",
             filter='GCode File (*.ngc);;Any File (*)',
             options=QFileDialog.Option.DontUseNativeDialog
         )
@@ -324,7 +326,7 @@ class DXFGUI(QStackedWidget):
             return
         self.create_layer_widgets()
         post = 'in' if self.D2P.units == 'imperial' else 'mm'
-        self.status.setText(f'dxf file: {Path(self.D2P.loaded_file).name}     Size: {self.D2P.size[0]}{post} x {self.D2P.size[1]}{post}')
+        self.status.setText(f"dxf file: {Path(self.D2P.loaded_file).name}     Size: {self.D2P.size[0]}{post} x {self.D2P.size[1]}{post}")
         # self.new_file = True # if we want to zoom all after reload
         self.do_plot()
 
@@ -340,7 +342,7 @@ class DXFGUI(QStackedWidget):
         if file:
             QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
             self.set_checkbuttons()
-            self.status.setText(f'project file: {Path(file).name}')
+            self.status.setText(f"project file: {Path(file).name}")
             self.current_path = str(Path(file).parent)
             self.new_file = True
             self.selected_item = ''
@@ -351,7 +353,7 @@ class DXFGUI(QStackedWidget):
             self.spot_size.setValue(self.D2P.spot_diameter)
             self.create_layer_widgets()
             post = 'in' if self.D2P.units == 'imperial' else 'mm'
-            self.status.setText(f'project file: {Path(file).name}     Size: {self.D2P.size[0]}{post} x {self.D2P.size[1]}{post}')
+            self.status.setText(f"project file: {Path(file).name}     Size: {self.D2P.size[0]}{post} x {self.D2P.size[1]}{post}")
             self.do_plot()
 
     def save_project(self):
@@ -360,7 +362,7 @@ class DXFGUI(QStackedWidget):
         file, _ = QFileDialog.getSaveFileName(
             self,
             'Save Project',
-            f'{path}.d2p',
+            f"{path}.d2p",
             filter='Project File (*.d2p);;(Any File (*)',
             options=QFileDialog.Option.DontUseNativeDialog
         )
@@ -371,7 +373,7 @@ class DXFGUI(QStackedWidget):
             self.error_check()
 
     def show_about(self):
-        title = f'dxf2plasmac\n\nVersion: {dxf2plasmac.VERSION}'
+        title = f"dxf2plasmac\n\nVersion: {dxf2plasmac.VERSION} on {API_NAME}"
         message = (
             'A basic converter from DXF to QtPlasmaC G-code'
             '\n'
@@ -608,7 +610,7 @@ class DXFGUI(QStackedWidget):
         for layer in self.D2P.layers:
             if layer == 'scribe' and not self.D2P.scribe:
                 continue
-            check = QCheckBox(f' {layer}')
+            check = QCheckBox(f" {layer}")
             if layer not in self.D2P.ignored:
                 check.setChecked(True)
             check.stateChanged.connect(lambda s, l=layer: self.toggle_layer(s, l))
@@ -682,7 +684,7 @@ class DXFGUI(QStackedWidget):
         maxi = len(self.D2P.sequences[layer][mode])
         new_seq, ok = QInputDialog.getInt(self,
                 'Cut Sequence',
-                f'Select a new {mode} position\nfrom {mini} to {maxi}',
+                f"Select a new {mode} position\nfrom {mini} to {maxi}",
                 seq + 1,
                 mini,
                 maxi,
@@ -712,7 +714,7 @@ class DXFGUI(QStackedWidget):
         maxi = radius if radius and radius < self.D2P.small_hole_dia and not external_cut else 10
         length, ok = QInputDialog.getDouble(self,
                 'Lead-in Length',
-                f'Enter a new lead-in length\nfom 0 to {maxi}',
+                f"Enter a new lead-in length\nfom 0 to {maxi}",
                 self.D2P.sequences[layer]['lead-in'][cut]['length'],
                 0,
                 maxi,
@@ -790,7 +792,7 @@ class DXFGUI(QStackedWidget):
             opts = []
             if segment == 0:
                 return
-            title = f'Layer: {layer}, {mode.capitalize()}: #{seq + 1}'
+            title = f"Layer: {layer}, {mode.capitalize()}: #{seq + 1}"
             if mode == 'scribe':
                 opts.append('Change Scribe Sequence')
                 opts.append('Set As Start Point')

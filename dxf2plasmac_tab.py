@@ -37,13 +37,11 @@ if hasattr(self.w, 'main_tab_widget'):
     # dependencies satistied so continue
     if ezdxf and shapely:
         # import the handlerfile to get access to the base classes
+        import qtplasmac_handler as HANDLER # isort: skip # pyright: ignore[reportMissingImports]
         # import hal for hal pin creation
-        import qtplasmac_handler as HANDLER
-        from qtplasmac_handler import hal as HAL
-
+        from qtplasmac_handler import hal as HAL # isort: skip # pyright: ignore[reportMissingImports]
         # import import the base gui file
         from dxf2plasmac.dxf2plasmac_qt import DXFGUI
-
         # units are needed to instantiate dxf2plasmac
         units = 'imperial' if self.units in ['in', 'inch'] else 'metric'
 

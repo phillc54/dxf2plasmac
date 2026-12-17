@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 from qtpy.QtCore import (
-    QSettings,
+   QSettings,
     QSize,
     Qt,
 )
@@ -91,7 +91,7 @@ class MainWindow(QMainWindow):
     @override
     def hideEvent(self, a0):
         g = self.geometry()
-        geom = f'{g.x()} {g.y()} {g.width()} {g.height()}'
+        geom = f"{g.x()} {g.y()} {g.width()} {g.height()}"
         self.settings.setValue('geometry', geom)
         super().hideEvent(a0)
 
@@ -301,14 +301,14 @@ class MainWindow(QMainWindow):
     def change_color(self):
         ''' change button color '''
         get_color = QColorDialog.getColor(
-            initial=QColor(f'{self.sender().text()}'),
+            initial=QColor(f"{self.sender().text()}"),
             parent=self,
             title="Select a Color"
         )
         if get_color.isValid():
             color = get_color.name()
             self.sender().setText(color)
-            self.sender().setStyleSheet(f'background-color: {color};')
+            self.sender().setStyleSheet(f"background-color: {color};")
 
     def set_material_file(self, _event):
         ''' get and set material file '''
@@ -357,7 +357,7 @@ class MainWindow(QMainWindow):
         if self.material_file:
             self.materials.setText(Path(self.material_file).name)
             self.dxf_gui.load_material_file(self.material_file)
-        self.dxf_gui.canvas.setStyleSheet(f'background-color: {self.canvas.text()}')
+        self.dxf_gui.canvas.setStyleSheet(f"background-color: {self.canvas.text()}")
         if self.scribe_enable.isChecked():
             self.scribeL.show()
             self.scribe.show()
@@ -437,15 +437,15 @@ class MainWindow(QMainWindow):
         self.leadin.setText(self.settings.value('leadin_color', '#3c70f7', str))
         self.invalid.setText(self.settings.value('canvas_color', '#ffff00', str))
         # set color button colors
-        self.canvas.setStyleSheet(f'background-color: {self.canvas.text()}')
-        self.rapid.setStyleSheet(f'background-color: {self.rapid.text()}')
-        self.internal.setStyleSheet(f'background-color: {self.internal.text()}')
-        self.external.setStyleSheet(f'background-color: {self.external.text()}')
-        self.spot.setStyleSheet(f'background-color: {self.spot.text()}')
-        self.scribe.setStyleSheet(f'background-color: {self.scribe.text()}')
-        self.shape.setStyleSheet(f'background-color: {self.shape.text()}')
-        self.leadin.setStyleSheet(f'background-color: {self.leadin.text()}')
-        self.invalid.setStyleSheet(f'background-color: {self.invalid.text()}')
+        self.canvas.setStyleSheet(f"background-color: {self.canvas.text()}")
+        self.rapid.setStyleSheet(f"background-color: {self.rapid.text()}")
+        self.internal.setStyleSheet(f"background-color: {self.internal.text()}")
+        self.external.setStyleSheet(f"background-color: {self.external.text()}")
+        self.spot.setStyleSheet(f"background-color: {self.spot.text()}")
+        self.scribe.setStyleSheet(f"background-color: {self.scribe.text()}")
+        self.shape.setStyleSheet(f"background-color: {self.shape.text()}")
+        self.leadin.setStyleSheet(f"background-color: {self.leadin.text()}")
+        self.invalid.setStyleSheet(f"background-color: {self.invalid.text()}")
         # first ever save
         if not prefs:
             self.settings.setValue('preferences_initialized', True)

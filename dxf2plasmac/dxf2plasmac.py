@@ -21,7 +21,7 @@ from ezdxf.path import make_path
 from shapely import BufferJoinStyle
 from shapely.geometry import MultiPolygon, Polygon
 
-VERSION = '1.3.4' # Dec 17 2026
+VERSION = '2.0.0' # Dec 17 2026
 epsilon = 1e-6
 join_style = BufferJoinStyle.round # round, mitre, or bevel
 
@@ -60,10 +60,10 @@ class DXF2Plasmac:
             unit = 'G21 ; units in millimeters'
             blend = 0.1
         self.pre_amble = (
-            f'{unit}\n'
+            f"{unit}\n"
             'G40 ; cancel cutter compensation\n'
             'G49 ; cancel tool compensation\n'
-            f'G64 P{blend} ; path blending tolerance\n'
+            f"G64 P{blend} ; path blending tolerance\n"
             'G80 ; cancel canned cycle\n'
             'G90 ; absolute positioning\n'
             'G92.1 ; cancel G92 offsets\n'
@@ -100,9 +100,9 @@ class DXF2Plasmac:
         except DXFStructureError:
             self.error = 'Invalid or corrupted DXF file.'
         except DXFError as e:
-            self.error = f'\n{e}\nWhile attempting to open dxf_file\n'
+            self.error = f"\n{e}\nWhile attempting to open dxf_file\n"
         except Exception as e:
-            self.error = f'{type(e).__name__} opening {dxf_file}\n{e}'
+            self.error = f"{type(e).__name__} opening {dxf_file}\n{e}"
 
     def reload_file(self):
         ''' reload the current file or project '''
@@ -161,7 +161,7 @@ class DXF2Plasmac:
                         self.sequences[layer]['cut_start'][cut] = {'segment': data, 'coord': 0, 'angle': data}
                     del self.sequences[layer]['start']
         except Exception as e:
-            self.error = f'{type(e).__name__} opening project {Path(file).name}\n{e}'
+            self.error = f"{type(e).__name__} opening project {Path(file).name}\n{e}"
             return
         self.dxf_file = ''
         self.loaded_file = file
@@ -188,7 +188,7 @@ class DXF2Plasmac:
             with open(file, 'wb') as f:
                 pickle.dump(data, f)
         except Exception as e:
-            self.error = f'{type(e).__name__} saving project {Path().name}\n{e}'
+            self.error = f"{type(e).__name__} saving project {Path().name}\n{e}"
 
 # path gathering ##############################################################
     def _get_paths(self, ):
@@ -642,7 +642,7 @@ class DXF2Plasmac:
                 poly = Polygon(vertices).buffer(0)
                 offset_poly = cast(Polygon | MultiPolygon, poly.buffer(offset, join_style=join_style))
                 if offset_poly.is_empty:
-                    warning.append(f'Shape {path_num} is too constricted to offset')
+                    warning.append(f"Shape {path_num} is too constricted to offset")
                     return None
                 # cater for Polygon or MultPolygon if shape squeezed enough to break into parts
                 polys = [offset_poly] if isinstance(offset_poly, Polygon) else list(offset_poly.geoms)# type: ignore
@@ -748,7 +748,7 @@ class DXF2Plasmac:
                             if idx >= len(segments):
                                 # less than kerf away so fail
                                 if offset - float(self.kerf) < epsilon:
-                                    warning.append(f'Could not find valid lead-in for cut {path_num}')
+                                    warning.append(f"Could not find valid lead-in for cut {path_num}")
                                     self.sequences[layer]['lead-in'][path_num]['valid'] = False
                                     idx = 2
                                     self.sequences[layer]['cut_start'][path_num] = {'segment': idx, 'coord': 0, 'angle': 0}
@@ -814,8 +814,8 @@ class DXF2Plasmac:
         self.error = ''
         self.warning = []
         suffix = 'in' if self.units == 'imperial' else 'mm'
-        gcode = [f'; {Path(gcode_file).name} by dxf2plasmac']
-        gcode.append(f'; {str(datetime.now()).rsplit(":", 1)[0]}')
+        gcode = [f"; {Path(gcode_file).name} by dxf2plasmac"]
+        gcode.append(f"; {str(datetime.now()).rsplit(':', 1)[0]}")
         gcode.append('')
         gcode.append('; Statistics **********************************')
         gcode.append('')
@@ -824,26 +824,26 @@ class DXF2Plasmac:
             code = self.pre_amble.split('\\n')
             gcode.extend(code)
         else:
-            gcode.append(f'{self.pre_amble}')
+            gcode.append(f"{self.pre_amble}")
         gcode.append('')
         if self.scribe_points:
             code, scribes = self.get_cut_code('scribe', self.scribe_points)
             gcode.extend(code)
-            gcode.insert(4, f'; {scribes} {"scribe" if scribes == 1 else "scribes"} = {self.scribe_length:,.0f} {suffix}')
+            gcode.insert(4, f"; {scribes} {'scribe' if scribes == 1 else 'scribes'} = {self.scribe_length:,.0f} {suffix}")
         if self.spot_points:
             code, spots = self.get_spot_code()
             gcode.extend(code)
-            gcode.insert(4, f'; {spots} {"spot" if spots == 1 else "spots"}')
+            gcode.insert(4, f"; {spots} {'spot' if spots == 1 else 'spots'}")
         if self.cut_points:
             code, cuts = self.get_cut_code('cut', self.cut_points)
             gcode.extend(code)
-            gcode.insert(4, f'; {cuts} {"cut" if cuts == 1 else "cuts"} = {self.cut_length:,.0f} {suffix}')
+            gcode.insert(4, f"; {cuts} {'cut' if cuts == 1 else 'cuts'} = {self.cut_length:,.0f} {suffix}")
         gcode.append('; Postamble ***********************************')
         if '\\n' in self.post_amble:
             code = self.post_amble.split('\\n')
             gcode.extend(code)
         else:
-            gcode.append(f'{self.post_amble}')
+            gcode.append(f"{self.post_amble}")
         gcode.append('')
         if self.small_hole_type:
             gcode.append('#<holes> = 0 ; disable hole sensing\n')
@@ -852,7 +852,7 @@ class DXF2Plasmac:
             with open(gcode_file, 'w') as f:
                 _ = f.write('\n'.join(gcode))
         except Exception as e:
-            self.error = f'{type(e).__name__} writing gcode file {Path(gcode_file).name} \n{e}'
+            self.error = f"{type(e).__name__} writing gcode file {Path(gcode_file).name} \n{e}"
 
     def get_cut_code(self, mode, point_dict):
         code = []
@@ -870,25 +870,25 @@ class DXF2Plasmac:
                         if 'cp' in point:
                             i = point['cp'][0] - point['start'][0]
                             j = point['cp'][1] - point['start'][1]
-                            code.append(f'G0{point["g"]}' +
-                                f' X{point["end"][0]:.{self.precision}f}' +
-                                f' Y{point["end"][1]:.{self.precision}f}' +
-                                f' I{i:.{self.precision}f}' +
-                                f' J{j:.{self.precision}f}'
+                            code.append(f"G0{point['g']}" +
+                                f" X{point['end'][0]:.{self.precision}f}" +
+                                f" Y{point['end'][1]:.{self.precision}f}" +
+                                f" I{i:.{self.precision}f}" +
+                                f" J{j:.{self.precision}f}"
                             )
                         # lines
                         else:
                             cmd = 'G00' if segment == 0 else 'G01'
                             post = ' ; rapid to start' if segment == 0 else ''
-                            code.append(f'{cmd}' +
-                                f' X{point["end"][0]:.{self.precision}f}' +
-                                f' Y{point["end"][1]:.{self.precision}f}' +
-                                f'{post}'
+                            code.append(f"{cmd}" +
+                                f" X{point['end'][0]:.{self.precision}f}" +
+                                f" Y{point['end'][1]:.{self.precision}f}" +
+                                f"{post}"
                             )
                         if segment == 0:
-                            code.append(f'M03 {tool} S1 ; start {mode}')
+                            code.append(f"M03 {tool} S1 ; start {mode}")
                             cuts += 1
-                    code.append(f'M05 {tool} ; stop {mode}\n')
+                    code.append(f"M05 {tool} ; stop {mode}\n")
         if code:
             if mode == 'scribe':
                 code.insert(0, 'G43 H0 ; apply offsets for scribe\n')
@@ -900,20 +900,20 @@ class DXF2Plasmac:
             else:
                 code.insert(0, 'F#<_hal[plasmac.cut-feed-rate]> ; set cutting feed rate\n')
                 if self.small_hole_type:
-                    code.insert(0, f'#<h_velocity> = {self.small_hole_speed} ; small hole velocity = {self.small_hole_speed}%')
-                    code.insert(0, f'#<h_diameter> = {self.small_hole_dia} ; small hole diameter')
-                    code.insert(0, f'#<holes> = {self.small_hole_type} ; reduce velocity  for small holes\n')
+                    code.insert(0, f"#<h_velocity> = {self.small_hole_speed} ; small hole velocity = {self.small_hole_speed}%")
+                    code.insert(0, f"#<h_diameter> = {self.small_hole_dia} ; small hole diameter")
+                    code.insert(0, f"#<holes> = {self.small_hole_type} ; reduce velocity  for small holes\n")
                 material = (
-                    f'(o=0, '
-                      f'nu={self.material["nu"]}, '
-                      f'na={self.material["na"]}, '
-                      f'ph={self.material["ph"]}, '
-                      f'pd={self.material["pd"]}, '
-                      f'ch={self.material["ch"]}, '
-                      f'fr={self.material["fr"]}, '
-                      f'kw={self.material["kw"]})'
+                    f"(o=0, "
+                      f"nu={self.material['nu']}, "
+                      f"na={self.material['na']}, "
+                      f"ph={self.material['ph']}, "
+                      f"pd={self.material['pd']}, "
+                      f"ch={self.material['ch']}, "
+                      f"fr={self.material['fr']}, "
+                      f"kw={self.material['kw']})"
                 )
-                code.insert(0, f'{material}\n')
+                code.insert(0, f"{material}\n")
                 code.insert(0, '; configure a temporary material')
                 code.insert(0, '; Begin Cutting *******************************')
         return code, cuts
@@ -925,14 +925,14 @@ class DXF2Plasmac:
             if layer not in self.ignored:
                 for index, cut in enumerate(self.sequences[layer]['spot']):
                     points = self.spot_points[layer][cut]
-                    code.append(f'; layer:{layer}, spot:{index + 1}')
+                    code.append(f"; layer:{layer}, spot:{index + 1}")
                     code.append('G00' +
-                        f' X{points[0]["end"][0]:.{self.precision}f}' +
-                        f' Y{points[0]["end"][1]:.{self.precision}f}' +
+                        f" X{points[0]['end'][0]:.{self.precision}f}" +
+                        f" Y{points[0]['end'][1]:.{self.precision}f}" +
                         ' ; rapid to start'
                     )
                     code.append('M03 $2 S1 ; start spot')
-                    code.append(f'G01 X{points[0]["end"][0] + 0.000001} F99999; tiny fast move')
+                    code.append(f"G01 X{points[0]['end'][0] + 0.000001} F99999; tiny fast move")
                     code.append('M05 $2 ; stop spot\n')
                     spots += 1
         if code:
@@ -980,11 +980,11 @@ class DXF2Plasmac:
                     temp[material]['GAS_PRESSURE'] = line.split('=')[1].strip()
                 elif line.startswith('CUT_MODE'):
                     temp[material]['CUT_MODE'] = line.split('=')[1].strip()
-            self.material_names = [f'{o}:  {temp[o]["NAME"]}' for o in temp]
+            self.material_names = [f"{o}:  {temp[o]['NAME']}" for o in temp]
             self.material_dict = dict(sorted(temp.items()))
             self.select_material(self.material_names[0][0])
         except Exception as e:
-            self.error = f'{type(e).__name__} loading material file {Path(file).name}\n{e}'
+            self.error = f"{type(e).__name__} loading material file {Path(file).name}\n{e}"
 
     def select_material(self, material):
         self.material['nu'] = self.material_dict[material]['NUM']
