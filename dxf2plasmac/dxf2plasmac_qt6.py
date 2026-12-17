@@ -548,12 +548,13 @@ class DXFGUI(QStackedWidget):
                             item.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
                         self.scene.addItem(item)
                     # tag all segments
-                    item.setData(TAG_LAYER, layer)
-                    item.setData(TAG_MODE, mode)
-                    item.setData(TAG_SEQUENCE, str(seq))
-                    item.setData(TAG_SEGMENT, str(line['seg']))
-                    item.setData(TAG_TYPE, seg_type)
-                    item.setData(TAG_COLOR, QColor(color).name())
+                    if item is not None:
+                        item.setData(TAG_LAYER, layer)
+                        item.setData(TAG_MODE, mode)
+                        item.setData(TAG_SEQUENCE, str(seq))
+                        item.setData(TAG_SEGMENT, str(line['seg']))
+                        item.setData(TAG_TYPE, seg_type)
+                        item.setData(TAG_COLOR, QColor(color).name())
         self.hide_paths_by_tag()
         QApplication.restoreOverrideCursor()
 
