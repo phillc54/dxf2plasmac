@@ -21,7 +21,7 @@ from ezdxf.path import make_path
 from shapely import BufferJoinStyle
 from shapely.geometry import MultiPolygon, Polygon
 
-VERSION = '1.3.3' # Dec 15 2026
+VERSION = '1.3.4' # Dec 17 2026
 epsilon = 1e-6
 join_style = BufferJoinStyle.round # round, mitre, or bevel
 
