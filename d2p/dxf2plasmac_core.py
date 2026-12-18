@@ -28,7 +28,7 @@ if sys.version_info >= (3, 12):
 else:
     from typing_extensions import override
 
-VERSION = '2.0.1' # Dec 17 2026
+VERSION = '2.0.2' # Dec 18 2026
 EPSILON = 1e-6
 JOIN_STYLE = BufferJoinStyle.round # round, mitre, or bevel
 
@@ -36,8 +36,8 @@ class NumpyPickle(pickle.Unpickler):
     ''' allows use of either numpy v1 or v2 in pickle files '''
     @override
     def find_class(self, module, name):
-        if module.startswith("numpy._core") and API_NAME == 'PyQt5':
-            module = module.replace("numpy._core", "numpy.core", 1)
+        if module.startswith('numpy._core') and API_NAME == 'PyQt5':
+            module = module.replace('numpy._core', 'numpy.core', 1)
         return super().find_class(module, name)
 
 class DXF2Plasmac:
@@ -265,11 +265,11 @@ class DXF2Plasmac:
         msp = self.doc.modelspace()
         # explode MTEXT into TEXT
         with MTextExplode(msp) as xpl:
-            for mtext in list(msp.query("MTEXT")):
+            for mtext in list(msp.query('MTEXT')):
                 xpl.explode(mtext)
         # convert TEXT into virtual LWPOLYLINES
         virtual_polylines = []
-        for text in msp.query("TEXT"):
+        for text in msp.query('TEXT'):
             if isinstance(text, (Text, Attrib)):
                 virtual_polylines.extend(text2path.virtual_entities(text, kind=text2path.Kind.LWPOLYLINES))
         # explode closed virtual LWPOLYLINES into virtual LINE and ARC

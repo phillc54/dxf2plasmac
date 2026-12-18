@@ -6,17 +6,17 @@
   },
   {
     "label": "Run Main",
-    "command": "pixi run python3 -m dxf2plasmac.main",
+    "command": "pixi run python3 -m d2p.dxf2plasmac",
     "save" : "current"
   },
   {
     "label": "Run Main Qt5",
-    "command": "pixi run -e qt5 python3 -m dxf2plasmac.main",
-    "save" : "current"
+    "save" : "current",
+    "command": "pixi run -e qt5 python3 d2p/dxf2plasmac.py",
   },
   {
     "label": "Run Main Qt6",
-    "command": "pixi run -e qt6 python3 -m dxf2plasmac.main",
-    "save" : "current"
+    "save" : "current",
+    "command": "pixi run -e qt6 python3 d2p/dxf2plasmac.py",
   }
 ]

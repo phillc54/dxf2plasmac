@@ -53,7 +53,7 @@ from qtpy.QtWidgets import (
     QWidgetAction,
 )
 
-from . import dxf2plasmac_core
+import dxf2plasmac_core
 
 if sys.version_info >= (3, 12):
     from typing import override  # pyright: ignore[reportUnreachable]
@@ -261,7 +261,7 @@ class DXFGUI(QStackedWidget):
         self.D2P.small_hole_type = 1 if self.hole_check.isChecked() else 0
         self.D2P.spot_diameter = self.spot_size.value()
         self.initialized = True
-        print(f"PyQt version: {API_NAME}")
+        print(f"dxf2plasmac for {API_NAME}")
 
     @override
     def hideEvent(self, a0):
@@ -767,7 +767,7 @@ class DXFGUI(QStackedWidget):
         menu.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
         menu.setWindowModality(Qt.WindowModality.ApplicationModal)
         menu.setFixedWidth(self.menu_width)
-        menu.setStyleSheet("QMenu{padding: 0px 0px; margin: 0px} QMenu::item{padding: 4px 4px; margin: 2px}")
+        menu.setStyleSheet('QMenu{padding: 0px 0px; margin: 0px} QMenu::item{padding: 4px 4px; margin: 2px}')
         title_label = QLabel(title)
         title_label.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
         title_action = QWidgetAction(menu)

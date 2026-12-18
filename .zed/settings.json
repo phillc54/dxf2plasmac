@@ -5,7 +5,6 @@
         "basedpyright.analysis": {
           "autoSearchPaths": true,
           "useLibraryCodeForTypes": true,
-          "extraPaths": ["$ZED_WORKTREE_ROOT/.pixi/envs/default/lib/python3.11/site-packages"],
         }
       }
     },
@@ -14,7 +13,6 @@
         "python.analysis": {
           "autoSearchPaths": true,
           "useLibraryCodeForTypes": true,
-          "extraPaths": ["$ZED_WORKTREE_ROOT/.pixi/envs/default/lib/python3.11/site-packages"],
 
         }
       }

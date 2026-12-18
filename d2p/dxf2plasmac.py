@@ -26,15 +26,17 @@ from qtpy.QtWidgets import (
     QStackedWidget,
     QToolButton,
     QVBoxLayout,
-    QWidget,
 )
-
-from dxf2plasmac.dxf2plasmac_qt import DXFGUI
 
 if sys.version_info >= (3, 12):
     from typing import override  # pyright: ignore[reportUnreachable]
 else:
     from typing_extensions import override
+
+current_dir = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(current_dir)
+from dxf2plasmac_qt import DXFGUI
+
 
 def get_asset_path(relative_path: str) -> str:
     ''' resolves paths for local pixi development and compiled pyinstaller bundles '''
@@ -50,13 +52,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle('dxf2plasmac')
         self.resize(1000, 650)
-        central_widget = QWidget()
-        self.setCentralWidget(central_widget)
-        self.layout = QVBoxLayout(central_widget)
-        self.layout.setContentsMargins(0, 0, 0, 0)
-        self.layout.setSpacing(0)
         self.stack = QStackedWidget()
-        self.layout.addWidget(self.stack)
+        self.setCentralWidget(self.stack)
         self.icon_color = '#000000'
         self.material_file = ''
         self.settings = QSettings('dxf2plasmac', 'standalone')
@@ -306,7 +303,7 @@ class MainWindow(QMainWindow):
         get_color = QColorDialog.getColor(
             initial=QColor(f"{self.sender().text()}"),
             parent=self,
-            title="Select a Color"
+            title='Select a Color'
         )
         if get_color.isValid():
             color = get_color.name()
@@ -478,7 +475,7 @@ class MainWindow(QMainWindow):
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
-    app.setStyleSheet("""
+    app.setStyleSheet('''
         QCheckBox::indicator {
             background-color: #800000;
             border-radius: 4px;
@@ -516,7 +513,7 @@ if __name__ == '__main__':
         QWidget {
             background-color: #A9A9A9
         }
-    """)
+    ''')
     window = MainWindow()
     window.show()
     sys.exit(app.exec())

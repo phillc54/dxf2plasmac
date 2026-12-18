@@ -1,3 +1,6 @@
+2.0.2
+    prepare for git repo reconfigure
+
 2.0.1
     fix import project for numpy versions
     add pixi environments for qt5 and qt6

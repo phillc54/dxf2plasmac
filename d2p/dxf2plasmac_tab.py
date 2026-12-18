@@ -1,24 +1,7 @@
 # dxf2plasmac_tab.py
 
-''' customize QtPlasmaC to add dxf2plasmac as a tab
-
-    requires ezdxf and shapely python libraries
-
-    Bookworm requires these from PyPi as the debian packages are too old:
-        pip3 install "ezdxf>=1.4" --break-system-packages
-        pip3 install "shapely>=2.0<2.2" --break-system-packages --no-deps
-    Trixie can use the debian packages but needs the above to share project files with Bookworm
-        sudo apt install python3-ezdxf python3-shapely
-'''
-
-def get_conversational_prefs():
-    self.dxf_gui.D2P.lead_length = self.PREFS.getpref('Leadin', 0, float, 'CONVERSATIONAL')
-    self.dxf_gui.D2P.small_hole_dia = self.PREFS.getpref('Hole diameter', self.unitCode[2], float, 'CONVERSATIONAL')
-    self.dxf_gui.D2P.small_hole_speed = self.PREFS.getpref('Hole speed', 60, int, 'CONVERSATIONAL')
-    self.dxf_gui.D2P.pre_amble = self.PREFS.getpref('Preamble', self.ambles, str, 'CONVERSATIONAL')
-    self.dxf_gui.D2P.post_amble = self.PREFS.getpref('Postamble', self.ambles, str, 'CONVERSATIONAL')
-
-# only run this code for the gui handler file
+# ensure that this code runs only for the gui handler file
+# and not for the sim or any other panel
 if hasattr(self.w, 'main_tab_widget'):
     # check dependencies
     from importlib.metadata import PackageNotFoundError, version
@@ -34,14 +17,34 @@ if hasattr(self.w, 'main_tab_widget'):
         print('ezdxf module not installed, dxf2plasmac cannot be embedded')
     if not shapely:
         print('shapely module not installed, dxf2plasmac cannot be embedded')
-    # dependencies satistied so continue
+    # dependencies satisfied so continue
     if ezdxf and shapely:
+        def get_conversational_prefs():
+            print('get_conversational_prefs')
+            self.dxf_gui.D2P.lead_length = self.PREFS.getpref('Leadin', 0, float, 'CONVERSATIONAL')
+            self.dxf_gui.D2P.small_hole_dia = self.PREFS.getpref('Hole diameter', self.unitCode[2], float, 'CONVERSATIONAL')
+            self.dxf_gui.D2P.small_hole_speed = self.PREFS.getpref('Hole speed', 60, int, 'CONVERSATIONAL')
+            self.dxf_gui.D2P.pre_amble = self.PREFS.getpref('Preamble', self.ambles, str, 'CONVERSATIONAL')
+            self.dxf_gui.D2P.post_amble = self.PREFS.getpref('Postamble', self.ambles, str, 'CONVERSATIONAL')
+
+        def main_tab_changed(tab):
+            print('main_tab_changed')
+            old_main_tab_changed(tab)
+            if tab == self.DXF_CONVERTER:
+                self.vkb_show(True)
+                self.autorepeat_keys(True)
+            get_conversational_prefs()
+
+        # append to path so we can import locally
+        import os
+        import sys
+        sys.path.append(os.path.join(self.PATHS.CONFIGPATH, 'd2p'))
         # import the handlerfile to get access to the base classes
         import qtplasmac_handler as HANDLER # isort: skip # pyright: ignore[reportMissingImports]
         # import hal for hal pin creation
         from qtplasmac_handler import hal as HAL # isort: skip # pyright: ignore[reportMissingImports]
-        # import import the base gui file
-        from dxf2plasmac.dxf2plasmac_qt import DXFGUI
+        # import the base gui file
+        from dxf2plasmac_qt import DXFGUI
 
         # units are needed to instantiate dxf2plasmac
         units = 'imperial' if self.units in ['in', 'inch'] else 'metric'
@@ -93,12 +96,6 @@ if hasattr(self.w, 'main_tab_widget'):
 
         # patch handler file main_tab_changed method so the dxf2plasmac tab gets processed
         old_main_tab_changed = self.main_tab_changed
-        def main_tab_changed(tab):
-            old_main_tab_changed(tab)
-            if tab == self.DXF_CONVERTER:
-                self.vkb_show(True)
-                self.autorepeat_keys(True)
-            get_conversational_prefs()
         self.main_tab_changed = main_tab_changed
 
         # show main page
@@ -129,7 +126,7 @@ if hasattr(self.w, 'main_tab_widget'):
         export_btn.setToolTip('Export Gcode file and open in LinuxCNC')
 
         # hide the ugly groupbox borders
-        self.dxf_gui.setStyleSheet("""
+        self.dxf_gui.setStyleSheet('''
                 QGroupBox {
                     border: 0px;
                     margin-top: 20px;
@@ -138,4 +135,4 @@ if hasattr(self.w, 'main_tab_widget'):
                 QGroupBox::title {
                     padding-top: -36px;
                 }
-            """)
+            ''')
