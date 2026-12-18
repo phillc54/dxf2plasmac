@@ -53,7 +53,7 @@ from qtpy.QtWidgets import (
     QWidgetAction,
 )
 
-from . import dxf2plasmac
+from . import dxf2plasmac_core
 
 if sys.version_info >= (3, 12):
     from typing import override  # pyright: ignore[reportUnreachable]
@@ -254,7 +254,7 @@ class DXFGUI(QStackedWidget):
         self.origin_marker_color = '#000000'
         self.icon_color = icon_color
         self.menu_width = 120
-        self.D2P = dxf2plasmac.DXF2Plasmac(units, scribe)
+        self.D2P = dxf2plasmac_core.DXF2Plasmac(units, scribe)
         self._setup_ui()
         self.hole_check.setChecked(self.settings.value('small-holes', False, bool))
         self.spot_size.setValue(self.settings.value('spot-size', 0, float))
@@ -377,7 +377,7 @@ class DXFGUI(QStackedWidget):
             self.error_check()
 
     def show_about(self):
-        title = f"dxf2plasmac\n\nVersion: {dxf2plasmac.VERSION} on {API_NAME}"
+        title = f"dxf2plasmac\n\nVersion: {dxf2plasmac_core.VERSION} on {API_NAME}"
         message = (
             'A basic converter from DXF to QtPlasmaC G-code'
             '\n'
