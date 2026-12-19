@@ -12,7 +12,7 @@ It can be embedded into QtPlasmaC as an additional tab or can be run standalone 
 > [!CAUTION]
 Not tested on 2.9 branch
 
-  Copy the complete d2p directory into your plasma table configuration directory.
+  Copy the complete d2p directory into your plasma table configuration directory as a sub-directory.
 
   Edit the .ini file by adding the following line in the [DISPLAY] section.
 
