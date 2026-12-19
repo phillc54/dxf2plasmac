@@ -3,19 +3,12 @@
     "basedpyright": {
       "settings": {
         "basedpyright.analysis": {
+          "configFilePath": "pyproject.toml",
           "autoSearchPaths": true,
           "useLibraryCodeForTypes": true,
+          "typeCheckingMode": "basic",
         }
       }
     },
-    "pyright": {
-      "settings": {
-        "python.analysis": {
-          "autoSearchPaths": true,
-          "useLibraryCodeForTypes": true,
-
-        }
-      }
-    }
   }
 }
