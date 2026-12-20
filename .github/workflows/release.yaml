@@ -23,16 +23,28 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            target: linux-amd64
+            target: linux-amd64-qt6
+            pixi_env: qt6
+            archive: tar.gz
+          - os: ubuntu-latest
+            target: linux-amd64-qt5
+            pixi_env: qt5
             archive: tar.gz
           - os: ubuntu-24.04-arm
-            target: linux-arm64
+            target: linux-arm64-qt6
+            pixi_env: qt6
+            archive: tar.gz
+          - os: ubuntu-24.04-arm
+            target: linux-arm64-qt5
+            pixi_env: qt5
             archive: tar.gz
           - os: windows-latest
             target: windows-amd64
+            pixi_env: qt6
             archive: zip
           - os: macos-latest
             target: macos-arm64
+            pixi_env: qt6
             archive: zip
 
     steps:
@@ -42,23 +54,22 @@ jobs:
       - name: Set up Pixi
         uses: prefix-dev/setup-pixi@v0.11.4
         with:
+          environments: ${{ matrix.pixi_env }}
           cache: ${{ env.ACT == 'true' && 'false' || 'true' }}
+          locked: true
 
       - name: Build with PyInstaller
         env:
           APP_VERSION: ${{ github.ref_name }}
         run: |
-          pixi run pyinstaller --clean --noconfirm build_scripts/dxf2plasmac.spec
+          pixi run -e ${{ matrix.pixi_env }} pyinstaller --clean --noconfirm build_scripts/dxf2plasmac.spec
 
       - name: Package build output
         shell: bash
         run: |
           cd dist
           if [[ "${{ runner.os }}" == "macOS" ]]; then
-            # Sign every nested .dylib, .so, framework, and executable inside-out
-            find dxf2plasmac.app/Contents -type f \( -name "*.dylib" -o -name "*.so" -o -perm +111 \) \
-              -exec codesign --force --sign - {} \;
-            codesign --force --sign - dxf2plasmac.app
+            codesign --force --deep --sign - dxf2plasmac.app
             ditto -c -k --sequesterRsrc --keepParent dxf2plasmac.app "dxf2plasmac-${{ matrix.target }}.zip"
           elif [[ "${{ runner.os }}" == "Windows" ]]; then
             7z a "dxf2plasmac-${{ matrix.target }}.zip" dxf2plasmac
@@ -88,7 +99,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: artifacts/*
-
+          generate_release_notes: true
 
 # ORIGINAL
 # name: Package Build and Release

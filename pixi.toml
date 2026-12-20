@@ -12,11 +12,17 @@ build = "pyinstaller --clean --noconfirm build_scripts/dxf2plasmac.spec"
 qtpy = ">=2.4.3,<3"
 pyinstaller = ">=6.11,<7"
 
+[feature.qt6.activation.env]
+QT_API = "pyqt6"
+
 [feature.qt6.dependencies]
 python = "3.13.*"
 pyqt6 = ">=6.8,<7"
 shapely = ">=2.1.0,<3"
 ezdxf = ">=1.4.1,<2"
+
+[feature.qt5.activation.env]
+QT_API = "pyqt5"
 
 [feature.qt5.dependencies]
 python = "3.11.*"
