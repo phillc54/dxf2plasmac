@@ -107,3 +107,32 @@ jobs:
         with:
           files: artifacts/*
           generate_release_notes: true
+          body: |
+            ## Installation
+
+            Download the archive for your operating system from the **Assets** section below.
+
+            ### Linux (x86_64 & ARM64)
+            1. Download the archive matching your CPU architecture and preferred Qt version (`qt6` for modern distros, `qt5` for older systems):
+               * **Intel/AMD (64-bit):** `dxf2plasmac-linux-amd64-qt6.tar.gz` or `dxf2plasmac-linux-amd64-qt5.tar.gz`
+               * **ARM64 / Raspberry Pi:** `dxf2plasmac-linux-arm64-qt6.tar.gz` or `dxf2plasmac-linux-arm64-qt5.tar.gz`
+            2. Extract the archive and launch the application:
+               ```bash
+               tar -xzf dxf2plasmac-linux-*.tar.gz
+               cd dxf2plasmac
+               ./dxf2plasmac
+               ```
+
+            ### macOS (Apple Silicon)
+            1. Download `dxf2plasmac-macos-arm64.zip` and double-click it to extract `dxf2plasmac.app`.
+            2. Move `dxf2plasmac.app` to your **Applications** folder.
+            3. Because this app is not notarized with an Apple Developer certificate, macOS Gatekeeper will block it on first launch. Open **Terminal** and run:
+               ```bash
+               xattr -dr com.apple.quarantine /Applications/dxf2plasmac.app
+               ```
+            4. Double-click **dxf2plasmac** in Applications to launch.
+
+            ### Windows (64-bit)
+            1. Download `dxf2plasmac-windows-amd64.zip` and extract the folder to a location of your choice (e.g., `C:\Program Files\dxf2plasmac`).
+            2. Open the extracted folder and double-click `dxf2plasmac.exe`.
+            3. If **Windows Defender SmartScreen** displays *"Windows protected your PC"*, click **More info** and then click **Run anyway**.

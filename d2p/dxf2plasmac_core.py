@@ -28,7 +28,7 @@ if sys.version_info >= (3, 12):
 else:
     from typing_extensions import override
 
-VERSION = '2.0.2' # Dec 18 2026
+VERSION = '2.1.0' # Dec 20 2026
 EPSILON = 1e-6
 JOIN_STYLE = BufferJoinStyle.round # round, mitre, or bevel
 
