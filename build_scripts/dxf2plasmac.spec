@@ -48,6 +48,7 @@
 #     noarchive=False,
 # )
 
+import importlib.util
 import os
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
