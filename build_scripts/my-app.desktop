@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=dxf2plasmac
+Exec=dxf2plasmac
+Icon=dxf2plasmac
+Categories=Utility;
+Comment=DXF to QtPlasmaC g-code converter
