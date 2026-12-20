@@ -63,14 +63,21 @@ assets = os.path.join(root, 'assets')
 app_icon = os.path.join(assets, 'dxf2plasmac.icns')
 
 # Automatically bundle whichever PyQt backend is installed in the current Pixi environment
-if importlib.util.find_spec('PyQt6') is not None:
-    qt_pkg = 'PyQt6'
-    qt_excludes = ['PyQt5', 'PySide2', 'PySide6', 'tkinter']
-elif importlib.util.find_spec('PyQt5') is not None:
+# if importlib.util.find_spec('PyQt6') is not None:
+#     qt_pkg = 'PyQt6'
+#     qt_excludes = ['PyQt5', 'PySide2', 'PySide6', 'tkinter']
+# elif importlib.util.find_spec('PyQt5') is not None:
+#     qt_pkg = 'PyQt5'
+#     qt_excludes = ['PyQt6', 'PySide2', 'PySide6', 'tkinter']
+# else:
+#     raise RuntimeError("Neither PyQt6 nor PyQt5 is installed in this environment!")
+qt_api = os.environ.get('QT_API', 'pyqt6').lower()
+if qt_api == 'pyqt5':
     qt_pkg = 'PyQt5'
     qt_excludes = ['PyQt6', 'PySide2', 'PySide6', 'tkinter']
 else:
-    raise RuntimeError("Neither PyQt6 nor PyQt5 is installed in this environment!")
+    qt_pkg = 'PyQt6'
+    qt_excludes = ['PyQt5', 'PySide2', 'PySide6', 'tkinter']
 
 qt_datas, qt_binaries, qt_hiddenimports = collect_all(qt_pkg)
 

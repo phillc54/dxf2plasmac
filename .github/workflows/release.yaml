@@ -25,26 +25,32 @@ jobs:
           - os: ubuntu-latest
             target: linux-amd64-qt6
             pixi_env: qt6
+            qt_api: pyqt6
             archive: tar.gz
           - os: ubuntu-latest
             target: linux-amd64-qt5
             pixi_env: qt5
+            qt_api: pyqt5
             archive: tar.gz
           - os: ubuntu-24.04-arm
             target: linux-arm64-qt6
             pixi_env: qt6
+            qt_api: pyqt6
             archive: tar.gz
           - os: ubuntu-24.04-arm
             target: linux-arm64-qt5
             pixi_env: qt5
+            qt_api: pyqt5
             archive: tar.gz
           - os: windows-latest
             target: windows-amd64
             pixi_env: qt6
+            qt_api: pyqt6
             archive: zip
           - os: macos-latest
             target: macos-arm64
             pixi_env: qt6
+            qt_api: pyqt6
             archive: zip
 
     steps:
@@ -61,6 +67,7 @@ jobs:
       - name: Build with PyInstaller
         env:
           APP_VERSION: ${{ github.ref_name }}
+          QT_API: ${{ matrix.qt_api }}
         run: |
           pixi run -e ${{ matrix.pixi_env }} pyinstaller --clean --noconfirm build_scripts/dxf2plasmac.spec
 
