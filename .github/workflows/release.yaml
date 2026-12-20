@@ -1,4 +1,3 @@
-# FROM GOOGLE
 name: Build and Release Binaries
 
 on:
@@ -6,6 +5,11 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag version for this release (e.g., v1.2.3)'
+        required: true
+        type: string
 
 permissions:
   contents: write

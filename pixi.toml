@@ -1,4 +1,3 @@
-# FORM GOOGLE
 [workspace]
 authors = ["phillc54 <353205594+phillc54@https://github.com>"]
 channels = ["conda-forge"]
@@ -33,41 +32,3 @@ pyqt5-stubs = ">=5.15.6.0,<6"
 default = ["qt6"]
 qt6 = ["qt6"]
 qt5 = ["qt5"]
-
-
-# ORIGINAL
-# [workspace]
-# authors = ["phillc54 <353205594+phillc54@users.noreply.github.com>"]
-# channels = ["conda-forge"]
-# name = "dxf2plasmac-pyqt5"
-# platforms = ["osx-arm64"]
-# version = "0.1.0"
-#
-# [tasks]
-#
-# [dependencies]
-# qtpy = ">=2.4.3,<3"
-# pyinstaller = ">=6.22.3,<7"
-#
-# [feature.qt5.dependencies]
-# python = "3.11.2.*"
-# shapely = "2.0.7.*"
-# pyqt = "5.15.9.*"
-#
-# [feature.qt5.pypi-dependencies]
-# ezdxf = "==1.4.0"
-# pyqt5-stubs = ">=5.15.6.0, <6"
-#
-# [feature.qt6.dependencies]
-# python = "3.13.5.*"
-# qtpy = ">=2.4.3,<3"
-# shapely = "2.1.0.*"
-# ezdxf = "1.4.1.*"
-#
-# [feature.qt6.pypi-dependencies]
-# pyqt6 = "==6.9.0"
-#
-# [environments]
-# default = ["qt5"]
-# qt5 = ["qt5"]
-# qt6 = ["qt6"]
