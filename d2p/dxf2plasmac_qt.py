@@ -227,10 +227,10 @@ class OutlineCutPath(OutlinePath):
 
 
 class DXFGUI(QStackedWidget):
-    def __init__(self, units='metric', scribe=False, icon_color='#000000'):
+    def __init__(self, units='metric', scribe=False, icon_color='#000000', settings=None):
         super().__init__()
         self.initialized = False
-        self.settings = QSettings('QtPlasmaC', 'dxf2plasmac')
+        self.settings = settings if settings else QSettings('dxf2plasmac', 'QtPlasmaC')
         self.scene = QGraphicsScene(-5000, -5000, 10000, 10000)
         self.scene.selectionChanged.connect(self.item_selection_changed)
         self.canvas = Canvas(self.scene)
