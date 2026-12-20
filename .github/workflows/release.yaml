@@ -55,7 +55,10 @@ jobs:
         run: |
           cd dist
           if [[ "${{ runner.os }}" == "macOS" ]]; then
-            codesign --force --deep --sign - dxf2plasmac.app
+            # Sign every nested .dylib, .so, framework, and executable inside-out
+            find dxf2plasmac.app/Contents -type f \( -name "*.dylib" -o -name "*.so" -o -perm +111 \) \
+              -exec codesign --force --sign - {} \;
+            codesign --force --sign - dxf2plasmac.app
             ditto -c -k --sequesterRsrc --keepParent dxf2plasmac.app "dxf2plasmac-${{ matrix.target }}.zip"
           elif [[ "${{ runner.os }}" == "Windows" ]]; then
             7z a "dxf2plasmac-${{ matrix.target }}.zip" dxf2plasmac
