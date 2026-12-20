@@ -1,55 +1,7 @@
 # -*- mode: python -*-
-# import os
-#
-# from PyInstaller.utils.hooks import (
-#     collect_data_files,
-#     collect_submodules,
-# )
-#
-# raw_version = os.environ.get('APP_VERSION', '0.1.0').lstrip('v')
-# # Fallback if triggered manually from a branch name like 'main'
-# app_version = raw_version if raw_version[0].isdigit() else '0.1.0'
-#
-# block_cipher = None
-#
-# root = os.path.join(os.getcwd(), 'd2p')
-# main_script = os.path.join(root, 'dxf2plasmac.py')
-# assets = os.path.join(root, 'assets')
-# app_icon = os.path.join(assets, 'dxf2plasmac.icns')
-#
-# datas = [
-#     (assets, 'assets'),
-#     *collect_data_files('ezdxf'),  # Ensures text2path fonts/resources are bundled
-# ]
-#
-# hiddenimports = [
-#     'PyQt6',
-#     'PyQt6.sip',
-#     'PyQt6.QtCore',
-#     'PyQt6.QtGui',
-#     'PyQt6.QtWidgets',
-#     *collect_submodules('qtpy'),
-# ]
-#
-# a = Analysis(
-#     [main_script],
-#     pathex=[root],
-#     binaries=[],
-#     datas=datas,
-#     hiddenimports=hiddenimports,
-#     hookspath=[],
-#     hooksconfig={},
-#     runtime_hooks=[],
-#     # Prevent qtpy from pulling in other Qt wrappers if present
-#     excludes=['PyQt5', 'PySide2', 'PySide6', 'tkinter'],
-#     win_no_prefer_redirects=False,
-#     win_private_assemblies=False,
-#     cipher=block_cipher,
-#     noarchive=False,
-# )
 
-import importlib.util
 import os
+
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
 block_cipher = None
@@ -62,15 +14,6 @@ main_script = os.path.join(root, 'dxf2plasmac.py')
 assets = os.path.join(root, 'assets')
 app_icon = os.path.join(assets, 'dxf2plasmac.icns')
 
-# Automatically bundle whichever PyQt backend is installed in the current Pixi environment
-# if importlib.util.find_spec('PyQt6') is not None:
-#     qt_pkg = 'PyQt6'
-#     qt_excludes = ['PyQt5', 'PySide2', 'PySide6', 'tkinter']
-# elif importlib.util.find_spec('PyQt5') is not None:
-#     qt_pkg = 'PyQt5'
-#     qt_excludes = ['PyQt6', 'PySide2', 'PySide6', 'tkinter']
-# else:
-#     raise RuntimeError("Neither PyQt6 nor PyQt5 is installed in this environment!")
 qt_api = os.environ.get('QT_API', 'pyqt6').lower()
 if qt_api == 'pyqt5':
     qt_pkg = 'PyQt5'

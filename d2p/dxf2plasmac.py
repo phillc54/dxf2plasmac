@@ -424,7 +424,7 @@ class MainWindow(QMainWindow):
         self.gap.setValue(self.settings.value('gap', gap, float))
         self.scribe_enable.setChecked(self.settings.value('scribe_enable', False, bool))
         self.material_file = self.settings.value('material_file', '', str)
-        x, y, w, h = self.settings.value('geometry', '', str).split()
+        x, y, w, h = self.settings.value('geometry', '40 40 1000 650', str).split()
         self.setGeometry(int(x), int(y), int(w), int(h))
         # get colors
         self.canvas.setText(self.settings.value('canvas_color', '#9a9a9a', str))
