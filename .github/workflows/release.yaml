@@ -76,8 +76,8 @@ jobs:
       - name: Package build output
         shell: bash
         run: |
-          cd dist
           if [[ "${{ runner.os }}" == "macOS" ]]; then
+            cd dist
             codesign --force --deep --sign - dxf2plasmac.app
             ditto -c -k --sequesterRsrc --keepParent dxf2plasmac.app "dxf2plasmac-${{ matrix.target }}.zip"
           elif [[ "${{ runner.os }}" == "Windows" ]]; then
