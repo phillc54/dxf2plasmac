@@ -1,6 +1,8 @@
 # -*- mode: python -*-
 
+import glob
 import os
+import sys
 
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
@@ -30,7 +32,18 @@ datas = [
     *qt_datas,
 ]
 
+# Prefer conda-forge's OpenSSL libraries (built against an older glibc sysroot)
+# over the Ubuntu 24.04 runner's system OpenSSL which requires GLIBC_2.38
+conda_lib_dir = os.path.join(sys.prefix, 'lib')
+conda_ssl_libs = [
+    (lib, '.')
+    for pattern in ('libcrypto.so*', 'libssl.so*')
+    for lib in glob.glob(os.path.join(conda_lib_dir, pattern))
+    if not os.path.islink(lib)
+]
+
 binaries = [
+    *conda_ssl_libs,
     *qt_binaries,
 ]
 
