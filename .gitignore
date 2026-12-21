@@ -5,3 +5,5 @@ dist/
 .gitattributes
 *.d2p
 *.ngc
+appimagetool-*.AppImage
+runtime-*

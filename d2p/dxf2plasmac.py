@@ -29,7 +29,7 @@ from qtpy.QtWidgets import (
 )
 
 if sys.version_info >= (3, 12):
-    from typing import override  # pyright: ignore[reportUnreachable]
+    from typing import override
 else:
     from typing_extensions import override
 
@@ -395,24 +395,23 @@ class MainWindow(QMainWindow):
                 self,
                 title,
                 message,
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
             )
-            match(response):
-                case QMessageBox.Yes:
-                    units = 'metric'
-                    precision = '2'
-                    lead_length = 3.0
-                    small_hole = 32.0
-                    flattening = 0.010
-                    gap = 0.010
-                case _:
-                    units = 'dinosaur'
-                    precision = '3'
-                    lead_length = 0.12
-                    small_hole = 1.25
-                    flattening = 0.004
-                    gap = 0.004
+            if response == QMessageBox.StandardButton.Yes:
+                units = 'metric'
+                precision = '2'
+                lead_length = 3.0
+                small_hole = 32.0
+                flattening = 0.010
+                gap = 0.010
+            else:
+                units = 'imperial'
+                precision = '3'
+                lead_length = 0.12
+                small_hole = 1.25
+                flattening = 0.004
+                gap = 0.004
         # get parameters
         self.units.setCurrentText(self.settings.value('units', units, str))
         self.precision.setCurrentText(self.settings.value('precision', precision, str))

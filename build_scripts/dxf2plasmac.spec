@@ -1,4 +1,5 @@
 # -*- mode: python -*-
+# pyright: reportUndefinedVariable=false
 
 import glob
 import os

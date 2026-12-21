@@ -36,6 +36,6 @@ ezdxf = "==1.4.0"
 pyqt5-stubs = ">=5.15.6.0,<6"
 
 [environments]
-default = ["qt6"]
+default = ["qt5"]
 qt6 = ["qt6"]
 qt5 = ["qt5"]

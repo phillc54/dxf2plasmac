@@ -7,8 +7,8 @@
           "autoSearchPaths": true,
           "useLibraryCodeForTypes": true,
           "typeCheckingMode": "basic",
-        }
-      }
+        },
+      },
     },
-  }
+  },
 }

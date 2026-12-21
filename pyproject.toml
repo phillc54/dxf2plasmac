@@ -2,6 +2,7 @@
 reportAny = false
 reportArgumentType = false
 reportAttributeAccessIssue = false
+reportGeneralTypeIssues = false
 reportImplicitRelativeImport = false
 reportMissingParameterType = false
 reportOptionalMemberAccess = false
@@ -12,6 +13,8 @@ reportUnknownLambdaType = false
 reportUnknownMemberType = false
 reportUnknownParameterType = false
 reportUnknownVariableType = false
+reportUnreachable = false
+reportUntypedBaseClass = false
 reportUnusedCallResult = false
 
 [tool.ruff.lint]

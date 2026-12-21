@@ -56,7 +56,7 @@ from qtpy.QtWidgets import (
 import dxf2plasmac_core
 
 if sys.version_info >= (3, 12):
-    from typing import override  # pyright: ignore[reportUnreachable]
+    from typing import override
 else:
     from typing_extensions import override
 
