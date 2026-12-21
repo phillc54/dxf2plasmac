@@ -26,22 +26,24 @@ jobs:
             target: linux-amd64-qt6
             pixi_env: qt6
             qt_api: pyqt6
-            archive: tar.gz
-          - os: ubuntu-latest
-            target: linux-amd64-qt5
-            pixi_env: qt5
-            qt_api: pyqt5
-            archive: tar.gz
+            # archive: tar.gz
+            archive: AppImage
+          # - os: ubuntu-latest
+          #   target: linux-amd64-qt5
+          #   pixi_env: qt5
+          #   qt_api: pyqt5
+          #   archive: tar.gz
           - os: ubuntu-24.04-arm
             target: linux-arm64-qt6
             pixi_env: qt6
             qt_api: pyqt6
-            archive: tar.gz
-          - os: ubuntu-24.04-arm
-            target: linux-arm64-qt5
-            pixi_env: qt5
-            qt_api: pyqt5
-            archive: tar.gz
+            # archive: tar.gz
+            archive: AppImage
+          # - os: ubuntu-24.04-arm
+          #   target: linux-arm64-qt5
+          #   pixi_env: qt5
+          #   qt_api: pyqt5
+          #   archive: tar.gz
           - os: windows-latest
             target: windows-amd64
             pixi_env: qt6
@@ -79,9 +81,10 @@ jobs:
             codesign --force --deep --sign - dxf2plasmac.app
             ditto -c -k --sequesterRsrc --keepParent dxf2plasmac.app "dxf2plasmac-${{ matrix.target }}.zip"
           elif [[ "${{ runner.os }}" == "Windows" ]]; then
+            cd dist
             7z a "dxf2plasmac-${{ matrix.target }}.zip" dxf2plasmac
           else
-            tar -czf "dxf2plasmac-${{ matrix.target }}.tar.gz" dxf2plasmac
+            bash build_scripts/make_appimage.sh "${{ matrix.target }}" "${{ matrix.qt_api }}"
           fi
 
       - name: Upload build artifact
@@ -113,14 +116,13 @@ jobs:
             Download the archive for your operating system from the **Assets** section below.
 
             ### Linux (x86_64 & ARM64)
-            1. Download the archive matching your CPU architecture and preferred Qt version (`qt6` for modern distros, `qt5` for older systems):
-               * **Intel/AMD (64-bit):** `dxf2plasmac-linux-amd64-qt6.tar.gz` or `dxf2plasmac-linux-amd64-qt5.tar.gz`
-               * **ARM64 / Raspberry Pi:** `dxf2plasmac-linux-arm64-qt6.tar.gz` or `dxf2plasmac-linux-arm64-qt5.tar.gz`
-            2. Extract the archive and launch the application:
+            1. Download the AppImage matching your CPU architecture:
+               * **Intel/AMD (64-bit):** `dxf2plasmac-linux-amd64-qt6.AppImage`
+               * **ARM64 / Raspberry Pi:** `dxf2plasmac-linux-arm64-qt6.AppImage`
+            2. Make the file executable and run it:
                ```bash
-               tar -xzf dxf2plasmac-linux-*.tar.gz
-               cd dxf2plasmac
-               ./dxf2plasmac
+               chmod +x dxf2plasmac-linux-*.AppImage
+               ./dxf2plasmac-linux-*.AppImage
                ```
 
             ### macOS (Apple Silicon)
