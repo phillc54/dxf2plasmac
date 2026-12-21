@@ -23,27 +23,15 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            target: linux-amd64-qt6
+            target: linux-amd64
             pixi_env: qt6
             qt_api: pyqt6
-            # archive: tar.gz
             archive: AppImage
-          # - os: ubuntu-latest
-          #   target: linux-amd64-qt5
-          #   pixi_env: qt5
-          #   qt_api: pyqt5
-          #   archive: tar.gz
           - os: ubuntu-24.04-arm
-            target: linux-arm64-qt6
+            target: linux-arm64
             pixi_env: qt6
             qt_api: pyqt6
-            # archive: tar.gz
             archive: AppImage
-          # - os: ubuntu-24.04-arm
-          #   target: linux-arm64-qt5
-          #   pixi_env: qt5
-          #   qt_api: pyqt5
-          #   archive: tar.gz
           - os: windows-latest
             target: windows-amd64
             pixi_env: qt6
@@ -53,7 +41,7 @@ jobs:
             target: macos-arm64
             pixi_env: qt6
             qt_api: pyqt6
-            archive: zip
+            archive: dmg
 
     steps:
       - name: Checkout repository
@@ -79,7 +67,14 @@ jobs:
           if [[ "${{ runner.os }}" == "macOS" ]]; then
             cd dist
             codesign --force --deep --sign - dxf2plasmac.app
-            ditto -c -k --sequesterRsrc --keepParent dxf2plasmac.app "dxf2plasmac-${{ matrix.target }}.zip"
+            mkdir -p dmg_staging
+            cp -R dxf2plasmac.app dmg_staging/
+            ln -s /Applications dmg_staging/Applications
+            hdiutil create -volname "dxf2plasmac" \
+              -srcfolder dmg_staging \
+              -ov -format UDZO \
+              "dxf2plasmac-${{ matrix.target }}.dmg"
+            rm -rf dmg_staging
           elif [[ "${{ runner.os }}" == "Windows" ]]; then
             cd dist
             7z a "dxf2plasmac-${{ matrix.target }}.zip" dxf2plasmac
@@ -117,8 +112,8 @@ jobs:
 
             ### Linux (x86_64 & ARM64)
             1. Download the AppImage matching your CPU architecture:
-               * **Intel/AMD (64-bit):** `dxf2plasmac-linux-amd64-qt6.AppImage`
-               * **ARM64 / Raspberry Pi:** `dxf2plasmac-linux-arm64-qt6.AppImage`
+               * **Intel/AMD (64-bit):** `dxf2plasmac-linux-amd64.AppImage`
+               * **ARM64 / Raspberry Pi:** `dxf2plasmac-linux-arm64.AppImage`
             2. Make the file executable and run it:
                ```bash
                chmod +x dxf2plasmac-linux-*.AppImage
@@ -126,13 +121,13 @@ jobs:
                ```
 
             ### macOS (Apple Silicon)
-            1. Download `dxf2plasmac-macos-arm64.zip` and double-click it to extract `dxf2plasmac.app`.
-            2. Move `dxf2plasmac.app` to your **Applications** folder.
+            1. Download the `.dmg` file and double-click it to open it.
+            2. Drag **dxf2plasmac.app** into your **Applications** folder.
             3. Because this app is not notarized with an Apple Developer certificate, macOS Gatekeeper will block it on first launch. Open **Terminal** and run:
                ```bash
                xattr -dr com.apple.quarantine /Applications/dxf2plasmac.app
                ```
-            4. Double-click **dxf2plasmac** in Applications to launch.
+            4. You can now open the app normally from your Applications folder or Spotlight.
 
             ### Windows (64-bit)
             1. Download `dxf2plasmac-windows-amd64.zip` and extract the folder to a location of your choice (e.g., `C:\Program Files\dxf2plasmac`).
