@@ -21,14 +21,14 @@ from ezdxf.path import Path as ezPath
 from ezdxf.path import make_path
 from qtpy import API_NAME
 from shapely import BufferJoinStyle
-from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry import MultiPolygon, Point, Polygon
 
 if sys.version_info >= (3, 12):
     from typing import override
 else:
     from typing_extensions import override
 
-VERSION = '2.1.1' # Dec 20 2026
+VERSION = '2.1.2' # Dec 22 2026
 EPSILON = 1e-6
 JOIN_STYLE = BufferJoinStyle.round # round, mitre, or bevel
 
@@ -698,7 +698,10 @@ class DXF2Plasmac:
                     ll = l_length * math.sin(math.radians(self.lead_angle))
                     # base offset distance
                     offset = lr if arc_lead else ll
+                    # offset = l_length * math.sin(math.radians(45))
                     # loop until leadin fits
+                    force = False
+                    center_g = Point(0.0, 0.0)
                     while 1:
                         # segment start point
                         xs = segments[idx][0][0]
@@ -718,9 +721,29 @@ class DXF2Plasmac:
                         if mode == 'scribe':
                             break
                         # segment angle
-                        ang = math.atan2(ye - ys, xe - xs)
-                        # get lead-in points
-                        if arc_lead:
+                        ang = math.atan2(ye - ys, xe - xs) % (2 * math.pi)
+                        # set lead-in to geograhic center
+                        if force:
+                            if ang < 0:
+                                ang = math.pi * 2 + ang
+                            ang_ls = math.atan2(ym - center_g.y, xm - center_g.x) % (2 * math.pi)
+                            diff = math.degrees((ang - ang_ls) % (2 * math.pi))
+                            # lead-in angle needs to be 90 or less
+                            if diff > 90:
+                                idx += 1
+                                continue
+                            # set the new lead-in
+                            else:
+                                lxs = center_g.x
+                                lys = center_g.y
+                                len_l = math.sqrt((xm-center_g.x)**2 + (ym-center_g.y)**2)
+                                self.sequences[layer]['lead-in'][path_num]['length'] = len_l
+                                self.sequences[layer]['lead-in'][path_num]['angle'] = int(diff)
+                                self.sequences[layer]['lead-in'][path_num]['valid'] = False
+                                warning.append(f"lead-in changed for cut {path_num}")
+                                break
+                        # get arc lead-in points
+                        elif arc_lead:
                             # lead-in center
                             lxc = xm + lr * math.cos(ang+math.radians(90))
                             lyc = ym + lr * math.sin(ang+math.radians(90))
@@ -728,7 +751,8 @@ class DXF2Plasmac:
                             lxs = lxc - lr * math.cos(ang)
                             lys = lyc - lr * math.sin(ang)
                             # lead-in start angle
-                            lsa = math.degrees(math.atan2(lys-lyc, lxs-lxc))
+                            lsa = math.degrees(math.atan2(lys-lyc, lxs-lxc)  % (2 * math.pi))
+                        # get line lead-in points
                         else:
                             # lead-in start
                             lxs = xm + l_length * math.cos(ang+math.radians(180 - l_angle))
@@ -736,14 +760,14 @@ class DXF2Plasmac:
                         # attempt to ensure the lead-in start is:
                         #   inside the cut for an internal cut
                         #   outside the cut for an external cut
-                        if default:
-                            poly = Polygon(vertices)
-                            o = offset * 0.95 if external_cut else offset * -0.95
-                            leadin_poly: Polygon | MultiPolygon = poly.buffer(o, join_style=JOIN_STYLE)
+                        if default and not force:
+                            poly_v = Polygon(vertices)
+                            # o = offset * 0.95 if external_cut else offset * -0.95
+                            o = offset * 0.8 if external_cut else offset * -0.8
+                            leadin_poly: Polygon | MultiPolygon = poly_v.buffer(o, join_style=JOIN_STYLE)
                             side = -1 if external_cut else 1
                             valid = False
                             # some small shapes may be split
-                            # if leadin_poly.geom_type == 'MultiPolygon':
                             if isinstance(leadin_poly, MultiPolygon):
                                 polys = [geom for geom in leadin_poly.geoms]
                             else:
@@ -759,20 +783,17 @@ class DXF2Plasmac:
                             if valid:
                                 break
                             idx += 1
-                            # this run didn't work
+                            # could not fit the lead-in so:
+                            #  if arc try as line
+                            #  if line doesn't fit set start at geographical center
                             if idx >= len(segments):
-                                # less than kerf away so fail
-                                if offset - float(self.kerf) < EPSILON:
-                                    warning.append(f"Could not find valid lead-in for cut {path_num}")
-                                    self.sequences[layer]['lead-in'][path_num]['valid'] = False
-                                    idx = 2
-                                    self.sequences[layer]['cut_start'][path_num] = {'segment': idx, 'coord': 0, 'angle': 0}
-                                    break
-                                # decrease the test distance and go again
-                                else:
-                                    offset -= float(self.kerf)
-                                    offset = max(offset, float(self.kerf))
-                                    idx = 2
+                                idx = 2
+                                if arc_lead:
+                                    arc_lead = False
+                                    self.sequences[layer]['lead-in'][path_num]['type'] = 'line'
+                                    continue
+                                force = True
+                                center_g = poly_v.centroid
                         else:
                             break
                     if mode == 'scribe':
@@ -881,6 +902,9 @@ class DXF2Plasmac:
                         point = point_dict[layer][cut][segment]
                         if 'start' not in point or (segment == 1 and mode == 'scribe'):
                             continue
+                        if segment == 0:
+                            cuts += 1
+                            code.append(f"; {mode.capitalize()} number {cuts}")
                         # circles
                         if 'cp' in point:
                             i = point['cp'][0] - point['start'][0]
@@ -902,7 +926,6 @@ class DXF2Plasmac:
                             )
                         if segment == 0:
                             code.append(f"M03 {tool} S1 ; start {mode}")
-                            cuts += 1
                     code.append(f"M05 {tool} ; stop {mode}\n")
         if code:
             if mode == 'scribe':
@@ -940,14 +963,14 @@ class DXF2Plasmac:
             if layer not in self.ignored:
                 for index, cut in enumerate(self.sequences[layer]['spot']):
                     points = self.spot_points[layer][cut]
-                    code.append(f"; layer:{layer}, spot:{index + 1}")
+                    code.append(f"; Spot number {index + 1}")
                     code.append('G00' +
                         f" X{points[0]['end'][0]:.{self.precision}f}" +
                         f" Y{points[0]['end'][1]:.{self.precision}f}" +
                         ' ; rapid to start'
                     )
                     code.append('M03 $2 S1 ; start spot')
-                    code.append(f"G01 X{points[0]['end'][0] + 0.000001} F99999; tiny fast move")
+                    code.append(f"G01 X{round(points[0]['end'][0], self.precision) + 0.000001} F99999; tiny fast move")
                     code.append('M05 $2 ; stop spot\n')
                     spots += 1
         if code:

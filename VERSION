@@ -1,3 +1,7 @@
+2.1.2
+    change lead-ins if they don't fit
+    fix cut/scribe/spot numbers in g-code
+
 2.1.1
     use appimages for linux releases
 
