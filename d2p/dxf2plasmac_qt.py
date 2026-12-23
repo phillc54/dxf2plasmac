@@ -22,6 +22,7 @@ from qtpy.QtGui import (
     QPainterPathStroker,
     QPen,
     QPixmap,
+    QPolygonF,
 )
 from qtpy.QtWidgets import (
     QAction,
@@ -51,6 +52,11 @@ from qtpy.QtWidgets import (
     QVBoxLayout,
     QWidget,
     QWidgetAction,
+)
+from shapely.geometry import (
+    GeometryCollection,
+    MultiPolygon,
+    Polygon,
 )
 
 import dxf2plasmac_core
@@ -405,6 +411,8 @@ class DXFGUI(QStackedWidget):
             self.plot(self.D2P.spot_points, 'spot', False)
         if self.D2P.cut_points:
             self.plot(self.D2P.cut_points, 'cut', False)
+        if getattr(self.D2P, 'collision_geometries', None):
+            self.plot_collisions()
         if self.new_file:
             self.canvas.zoom_all()
             self.new_file = False
@@ -463,9 +471,9 @@ class DXFGUI(QStackedWidget):
                         QColor(self.scribe_color) if mode == 'scribe' else
                         QColor(self.spot_color) if mode == 'spot' else
                         QColor(self.shape_color) if mode == 'shape' else
+                        QColor(self.invalid_color) if not self.D2P.sequences[layer]['lead-in'][cut]['valid'] else
                         QColor(self.leadin_color) if segment == 1 else
                         QColor(self.cut_color_external) if self.D2P.sequences[layer]['external'][cut] else
-                        QColor(self.invalid_color) if not self.D2P.sequences[layer]['lead-in'][cut]['valid'] else
                         QColor(self.cut_color_internal)
                     )
                     seg_type = (
@@ -540,6 +548,34 @@ class DXFGUI(QStackedWidget):
                     item.setData(TAG_COLOR, QColor(color).name())
         self.hide_paths_by_tag()
         QApplication.restoreOverrideCursor()
+
+    def plot_collisions(self):
+        ''' highlight unresolved external collisions '''
+        color = QColor(self.invalid_color)
+        pen = QPen(color, 2)
+        pen.setCosmetic(True)
+        fill = QColor(color)
+        fill.setAlpha(90)
+        brush = QBrush(fill)
+
+        def _shapely_to_path(geom) -> QPainterPath:
+            p = QPainterPath()
+            p.setFillRule(Qt.FillRule.OddEvenFill)
+            if geom.is_empty:
+                return p
+            if isinstance(geom, Polygon):
+                p.addPolygon(QPolygonF([QPointF(x, y * -1) for x, y in geom.exterior.coords]))
+                for interior in geom.interiors:
+                    p.addPolygon(QPolygonF([QPointF(x, y * -1) for x, y in interior.coords]))
+            elif isinstance(geom, (MultiPolygon, GeometryCollection)):
+                for sub in geom.geoms:
+                    p.addPath(_shapely_to_path(sub))
+            return p
+
+        for geom in self.D2P.collision_geometries:
+            item = self.scene.addPath(_shapely_to_path(geom), pen, brush)
+            item.setZValue(100)
+            item.setData(TAG_TYPE, 'collision')
 
     def hide_paths_by_tag(self):
         ''' show/hide paths by tag '''
@@ -796,7 +832,7 @@ class DXFGUI(QStackedWidget):
             opts = []
             if segment == 0:
                 return
-            title = f"Layer: {layer}, {mode.capitalize()}: #{seq + 1}"
+            title = f"Layer '{layer}': {mode} {seq + 1}"
             if mode == 'scribe':
                 opts.append('Change Scribe Sequence')
                 opts.append('Set As Start Point')

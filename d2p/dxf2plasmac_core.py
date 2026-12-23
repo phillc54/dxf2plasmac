@@ -6,6 +6,7 @@ from itertools import chain as ichain
 from pathlib import Path
 from typing import cast
 
+import numpy as np
 from ezdxf import bbox, edgeminer, edgesmith, transform
 from ezdxf.addons import text2path
 from ezdxf.addons.mtxpl import MTextExplode
@@ -20,15 +21,24 @@ from ezdxf.math import Matrix44, Vec2, is_point_in_polygon_2d
 from ezdxf.path import Path as ezPath
 from ezdxf.path import make_path
 from qtpy import API_NAME
-from shapely import BufferJoinStyle
+from shapely import (
+    BufferJoinStyle,
+    LineString,
+    STRtree,
+    from_wkb,
+    intersection,
+    to_wkb,
+    union,
+)
 from shapely.geometry import MultiPolygon, Point, Polygon
+from shapely.ops import substring
 
 if sys.version_info >= (3, 12):
     from typing import override
 else:
     from typing_extensions import override
 
-VERSION = '2.1.2' # Dec 22 2026
+VERSION = '2.2.0' # Dec 23 2026
 EPSILON = 1e-6
 JOIN_STYLE = BufferJoinStyle.round # round, mitre, or bevel
 
@@ -55,6 +65,7 @@ class DXF2Plasmac:
         self.sequences = {}
         self.layers = []
         self.ignored = []
+        self.collision_geometries = []
         self.dxf_file = ''
         self.loaded_file = '' # indicates a dxf or project is loaded
         self.lead_type = 'arc'
@@ -101,6 +112,7 @@ class DXF2Plasmac:
         self.layers = []
         self.paths = {}
         self.sequences = {}
+        self.collision_geometries = []
         self.size = (0.0, 0.0)
         self.dxf_file = ''
         self.loaded_file = ''
@@ -159,6 +171,8 @@ class DXF2Plasmac:
             self.size = data['size']
             self.spot_diameter = data['spot_diameter']
             self.small_hole_type = data['small_hole_type']
+            self.warning = data.get('warning', [])
+            self.collision_geometries = [from_wkb(b) for b in data.get('collision_wkb', [])]
             # scribe did not exist before V1.1.0
             if 'scribe_points' in data:
                 self.scribe_points = data['scribe_points']
@@ -176,6 +190,14 @@ class DXF2Plasmac:
                         data = self.sequences[layer]['start'][cut]
                         self.sequences[layer]['cut_start'][cut] = {'segment': data, 'coord': 0, 'angle': data}
                     del self.sequences[layer]['start']
+            # check for external collisions
+            if 'collision_wkb' in data:
+                self.warning = data.get('warning', [])
+                self.collision_geometries = [
+                    from_wkb(b) for b in data['collision_wkb']
+                ]
+            elif self.cut_points:
+                self._resolve_external_collisions()
         except Exception as e:
             self.error = f"{type(e).__name__} opening project {Path(file).name}\n{e}"
             return
@@ -185,7 +207,6 @@ class DXF2Plasmac:
 
     def save_project(self, file):
         self.error = ''
-        self.warning = []
         data = {
             'doc': self.doc,
             'paths': self.paths,
@@ -198,7 +219,9 @@ class DXF2Plasmac:
             'layers': self.layers,
             'size': self.size,
             'spot_diameter': self.spot_diameter,
-            'small_hole_type': self.small_hole_type
+            'small_hole_type': self.small_hole_type,
+            'warning': self.warning,
+            'collision_wkb': [to_wkb(g) for g in self.collision_geometries],
         }
         try:
             with open(file, 'wb') as f:
@@ -548,6 +571,7 @@ class DXF2Plasmac:
             self.spot_points = points
         elif mode == 'cut':
             self.cut_points = points
+            self._resolve_external_collisions()
         else:
             self.shape_points = points
 
@@ -696,7 +720,7 @@ class DXF2Plasmac:
                     # radius for arc leadin
                     lr = 2 * l_length / math.pi
                     # offset for line leadin
-                    ll = l_length * math.sin(math.radians(self.lead_angle))
+                    ll = l_length * math.sin(math.radians(l_angle)) #self.lead_angle))
                     # base offset distance
                     offset = lr if arc_lead else ll
                     # offset = l_length * math.sin(math.radians(45))
@@ -732,16 +756,26 @@ class DXF2Plasmac:
                             # lead-in angle needs to be 90 or less
                             if diff > 90:
                                 idx += 1
+                                if idx >= len(segments):
+                                    # fallback to a short perpendicular stub inside the shape
+                                    lxs = xm + (l_length * 0.25) * math.cos(ang + math.radians(90))
+                                    lys = ym + (l_length * 0.25) * math.sin(ang + math.radians(90))
+                                    len_l = math.sqrt((xm-lxs)**2 + (ym-lys)**2)
+                                    self.sequences[layer]['lead-in'][path_num]['length'] = len_l
+                                    self.sequences[layer]['lead-in'][path_num]['angle'] = int(diff)
+                                    self.sequences[layer]['lead-in'][path_num]['valid'] = False
+                                    warning.append(f"Layer '{layer}': cut {path_num} lead-in changed")
+                                    break
                                 continue
                             # set the new lead-in
                             else:
                                 lxs = center_g.x
                                 lys = center_g.y
-                                len_l = math.sqrt((xm-center_g.x)**2 + (ym-center_g.y)**2)
+                                len_l = math.sqrt((xm-lxs)**2 + (ym-lys)**2)
                                 self.sequences[layer]['lead-in'][path_num]['length'] = len_l
                                 self.sequences[layer]['lead-in'][path_num]['angle'] = int(diff)
                                 self.sequences[layer]['lead-in'][path_num]['valid'] = False
-                                warning.append(f"lead-in changed for cut {path_num}")
+                                warning.append(f"Layer '{layer}': cut {path_num} lead-in changed")
                                 break
                         # get arc lead-in points
                         elif arc_lead:
@@ -794,7 +828,8 @@ class DXF2Plasmac:
                                     self.sequences[layer]['lead-in'][path_num]['type'] = 'line'
                                     continue
                                 force = True
-                                center_g = poly_v.centroid
+                                # center_g = poly_v.centroid
+                                center_g = poly_v.representative_point()
                         else:
                             break
                     if mode == 'scribe':
@@ -845,6 +880,185 @@ class DXF2Plasmac:
         if closed:
             total += pts[-1].distance(pts[0])
         return total
+
+# collision stuff #############################################################
+# the collision stuff was done with a lot of assistance from Gemini
+
+    def _lead_in_to_linestring(self, lead_seg):
+        ''' converts a points_dict lead-in entry to a shapely linestring '''
+        start = lead_seg['start']
+        end = lead_seg['end']
+        if 'cp' not in lead_seg:
+            return LineString([start, end])
+        cx, cy = lead_seg['cp']
+        r = lead_seg['r']
+        sa = math.radians(lead_seg['sa'])
+        sweep = math.radians(lead_seg['e'])
+        clockwise = (lead_seg['g'] == 2)
+        ea = sa - sweep if clockwise else sa + sweep
+        num_pts = max(12, math.ceil((abs(sweep) * r) / max(self.flattening_distance, 0.05 * self.scale)))
+        angles = np.linspace(sa, ea, num_pts + 1)
+        coords = np.column_stack((cx + r * np.cos(angles), cy + r * np.sin(angles)))
+        coords[0] = start
+        coords[-1] = end
+        return LineString(coords)
+
+    def _build_collision_environment(self):
+        ''' builds shapely geometries for all cut paths and finished parts '''
+        kerf_r = float(self.kerf) / 2.0
+        env = []  # list of (layer, cut_id, seq, part_poly, swept_cut_poly)
+        for layer in self.layers:
+            if layer in self.ignored:
+                continue
+            for seq, cut_id in enumerate(self.sequences[layer]['cut']):
+                path = self.paths[layer][cut_id]
+                pts_dict = self.cut_points.get(layer, {}).get(cut_id)
+                if not pts_dict:
+                    continue
+                if isinstance(path, dict):
+                    part_poly = Point(path['cp']).buffer(path['r'], quad_segs=32)
+                    offset_r = path['r'] + (kerf_r if self.sequences[layer]['external'][cut_id] else -kerf_r)
+                    cut_line = Point(path['cp']).buffer(max(offset_r, 0.001 * self.scale), quad_segs=32).exterior
+                else:
+                    raw_verts = list(path.flattening(distance=self.flattening_distance))
+                    if path.is_closed and len(raw_verts) >= 3:
+                        part_poly = Polygon(raw_verts).buffer(0)
+                        if part_poly.is_empty:
+                            part_poly = LineString(raw_verts).buffer(0.01 * self.scale)
+                    else:
+                        part_poly = LineString(raw_verts).buffer(0.01 * self.scale)
+                    cut_coords = [pts_dict[s]['start'] for s in sorted(pts_dict) if s >= 2 and 'start' in pts_dict[s]]
+                    if cut_coords:
+                        cut_coords.append(pts_dict[max(pts_dict)]['end'])
+                    cut_line = LineString(cut_coords) if len(cut_coords) >= 2 else part_poly.exterior
+                swept_cut = cut_line.buffer(kerf_r, cap_style='round', join_style='round')
+                env.append((layer, cut_id, seq, part_poly, swept_cut))
+        return env
+
+    def _check_lead_hazard(self, layer, cut_id, seq, pts_dict, env, part_tree, cut_tree):
+        ''' returns (hazard_polygon, reason_string) if the lead-in collides '''
+        if 1 not in pts_dict or 'start' not in pts_dict[1]:
+            return None, ''
+        kerf_r = float(self.kerf) / 2.0
+        pierce_r = float(self.kerf) * 2.0  # extra clearance for pierce crater
+        lead_line = self._lead_in_to_linestring(pts_dict[1])
+        if lead_line.length <= 0.02 * self.scale:
+            return None, ''
+        swept_lead = lead_line.buffer(kerf_r, cap_style='round', join_style='round')
+        pierce_zone = Point(lead_line.coords[0]).buffer(pierce_r)
+        full_hazard = union(swept_lead, pierce_zone)
+        # trim end slightly so normal connection to own offset path doesn't trigger self-hit
+        trim_dist = min(lead_line.length * 0.5, kerf_r + 0.02 * self.scale)
+        trimmed_lead = substring(lead_line, 0.0, lead_line.length - trim_dist)
+        trimmed_hazard = union(trimmed_lead.buffer(kerf_r, cap_style='round'), pierce_zone)
+        # check against all finished parts
+        for idx in part_tree.query(full_hazard, predicate='intersects'):
+            t_layer, t_id, t_seq, t_poly, _ = env[idx]
+            if t_layer == layer and t_id == cut_id:
+                if trimmed_hazard.intersects(t_poly):
+                    # add 1 for human consumption
+                    return full_hazard, f"Layer '{layer}': cut {seq+1}: external lead-in gouges own part"
+            else:
+                if full_hazard.intersects(t_poly):
+                    # add 1 for human consumption
+                    return full_hazard, f"Layer '{layer}': cut {seq+1} lead-in collides with cut {t_seq+1}"
+        # check against other kerf cut paths (prevents plasmac arc-voltage / thc faults)
+        for idx in cut_tree.query(trimmed_hazard, predicate='intersects'):
+            t_layer, t_id, t_seq, _, t_swept_cut = env[idx]
+            if not (t_layer == layer and t_id == cut_id) and trimmed_hazard.intersects(t_swept_cut):
+                # add 1 for human consumption
+                return full_hazard, f"Layer '{layer}': cut {seq+1}: lead-in crosses cut {t_seq+1}"
+        return None, ''
+
+    def _resolve_external_collisions(self):
+        ''' relocates colliding external lead-ins and flags remaining lead-in or cut-path collisions '''
+        self.collision_geometries = []
+        invalid_cuts = []
+        env = self._build_collision_environment()
+        if not env:
+            return
+        part_tree = STRtree([item[3] for item in env])
+        cut_tree = STRtree([item[4] for item in env])
+        # check external cut-to-cut path collisions (kerf paths overlapping)
+        checked_cut_pairs = set()
+        for i, (layer_a, id_a, seq_a, _, swept_a) in enumerate(env):
+            if not self.sequences[layer_a]['external'][id_a]:
+                continue
+            for j in cut_tree.query(swept_a, predicate='intersects'):
+                if i == j:
+                    continue
+                pair = tuple(sorted((i, j)))
+                if pair in checked_cut_pairs:
+                    continue
+                checked_cut_pairs.add(pair)
+                layer_b, id_b, seq_b, _, swept_b = env[j]
+                overlap = intersection(swept_a, swept_b)
+                if not overlap.is_empty and overlap.area > EPSILON * (self.scale ** 2):
+                    # add 1 for human consumption
+                    self.warning.append(f"Layer '{layer_a}': cut {seq_a+1} collides with cut {seq_b+1}")
+                    self.collision_geometries.append(overlap)
+                    invalid_cuts.extend([[layer_a, id_a], [layer_b, id_b]])
+        # check and auto-relocate external lead-ins
+        for layer, cut_id, seq, _, _ in env:
+            if not self.sequences[layer]['external'][cut_id]:
+                continue
+            pts_dict = self.cut_points[layer][cut_id]
+            hazard, reason = self._check_lead_hazard(layer, cut_id, seq, pts_dict, env, part_tree, cut_tree)
+            if hazard is None:
+                continue
+            path = self.paths[layer][cut_id]
+            orig_start = dict(self.sequences[layer]['cut_start'][cut_id])
+            orig_lead = dict(self.sequences[layer]['lead-in'][cut_id])
+            prev_cut_end = pts_dict[0]['start']
+            resolved = False
+            if isinstance(path, dict):
+                candidates = [{'segment': 0, 'coord': 0, 'angle': a} for a in range(0, 360, 15)]
+            else:
+                num_segs = len(pts_dict)
+                candidates = [{'segment': s, 'coord': 0, 'angle': 0} for s in range(2, num_segs)]
+            for cand in candidates:
+                self.sequences[layer]['cut_start'][cut_id] = cand
+                self.sequences[layer]['lead-in'][cut_id] = dict(orig_lead)
+                test_pts, _, _, _, err = self._path_to_points('cut', path, layer, cut_id, prev_cut_end, reset=False)
+                if err or not test_pts:
+                    continue
+                test_hazard, _ = self._check_lead_hazard(layer, cut_id, seq, test_pts, env, part_tree, cut_tree)
+                if test_hazard is None:
+                    self.cut_points[layer][cut_id] = test_pts
+                    resolved = True
+                    break
+            if not resolved:
+                self.sequences[layer]['cut_start'][cut_id] = orig_start
+                self.sequences[layer]['lead-in'][cut_id] = orig_lead
+                self.cut_points[layer][cut_id], _, _, _, _ = self._path_to_points('cut', path, layer, cut_id, prev_cut_end, reset=False)
+                self.warning.append(reason)
+                self.collision_geometries.append(hazard)
+        for invalid in invalid_cuts:
+            self.sequences[invalid[0]]['lead-in'][invalid[1]]['valid'] = False
+        self._rechain_rapids('cut')
+
+    def _rechain_rapids(self, mode):
+        ''' updates rapid start/end coordinates after lead-in relocation '''
+        pts_map = self.cut_points if mode == 'cut' else self.scribe_points
+        last_pt = (0.0, 0.0)
+        if mode == 'cut' and self.spot_points:
+            ll = next(reversed(self.spot_points))
+            lc = next(reversed(self.spot_points[ll]))
+            last_pt = self.spot_points[ll][lc][2]['cp']
+        for layer in self.layers:
+            if layer in self.ignored:
+                continue
+            for cut_id in self.sequences[layer][mode]:
+                p_dict = pts_map.get(layer, {}).get(cut_id)
+                if not p_dict:
+                    continue
+                p_dict[0]['start'] = last_pt
+                # p_dict[0]['end'] = p_dict[1]['start']
+                if 1 in p_dict and 'start' in p_dict[1]:
+                    p_dict[0]['end'] = p_dict[1]['start']
+                elif 2 in p_dict and 'start' in p_dict[2]:
+                    p_dict[0]['end'] = p_dict[2]['start']
+                last_pt = p_dict[max(p_dict)]['end']
 
 # gcode stuff #################################################################
     def write_gcode(self, gcode_file: str):
