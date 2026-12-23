@@ -411,7 +411,7 @@ class DXFGUI(QStackedWidget):
 
     def plot(self, points, mode:str='shape', clear:bool=False):
         ''' plot a shape or a cut '''
-        target_min = 0.04 if self.D2P.units == 'imperial' else 1.0
+        target_min = 1.0 * self.D2P.scale
         target = max(max(self.D2P.size[0], self.D2P.size[1]) / 50, target_min)
         seq = 0
         # keep pyright quiet
@@ -1135,17 +1135,11 @@ class DXFGUI(QStackedWidget):
         statusbar.addSpacing(8)
         layout.addWidget(statusbar_container, 2, 0, 1, 2)
         # set a default material
-        if self.D2P.units == 'imperial':
-            self.kerf_width.setValue(0.04)
-            self.cut_speed.setValue(250)
-            self.cut_height.setValue(0.04)
-            self.pierce_height.setValue(0.12)
-        else:
-            self.kerf_width.setValue(1)
-            self.cut_speed.setValue(1000)
-            self.cut_height.setValue(1)
-            self.pierce_height.setValue(3)
-        self.pierce_delay.setValue(1)
+        self.kerf_width.setValue(round(1.0 * self.D2P.scale, 2))
+        self.cut_speed.setValue(round(1000.0 * self.D2P.scale, 2))
+        self.cut_height.setValue(round(1.0 * self.D2P.scale, 2))
+        self.pierce_height.setValue(round(3.0 * self.D2P.scale, 2))
+        self.pierce_delay.setValue(1.0)
         self.material_select.addItem('1: Default')
         self.D2P.material['nu'] = '1'
         self.D2P.material['na'] = 'Default'

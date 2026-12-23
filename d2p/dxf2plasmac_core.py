@@ -43,6 +43,7 @@ class NumpyPickle(pickle.Unpickler):
 class DXF2Plasmac:
     def __init__(self, units='metric', scribe=False):
         self.units = units
+        self.scale = (1.0 / 25.4) if self.units == 'imperial' else 1.0
         self.scribe = scribe
         self.paths = {}
         self.shape_points = {}
@@ -57,15 +58,16 @@ class DXF2Plasmac:
         self.dxf_file = ''
         self.loaded_file = '' # indicates a dxf or project is loaded
         self.lead_type = 'arc'
-        self.lead_length = 3.0
         self.last_cut = (0.0, 0.0)
-        self.flattening_distance = 0.01
-        self.gap_tolerance = 0.01
+        self.flattening_distance = 0.01 * self.scale
+        self.gap_tolerance = 0.01 * self.scale
+        self.lead_length = 3.0 * self.scale
         self.lead_angle = 45
-        self.small_hole_dia = 32.0
+        self.small_hole_dia = 32.0 * self.scale
         self.small_hole_speed = 60
         self.small_hole_type = 0
         self.spot_diameter = 0
+        self.kerf = 1.0 * self.scale
         if self.units == 'imperial':
             self.precision = 4
             unit = 'G20 ; units in inches'
@@ -89,7 +91,6 @@ class DXF2Plasmac:
         self.error = ''
         self.warning = []
         self.size = (0.0, 0.0)
-        self.kerf = 1.0
         self.material = {}
         self.material_names = []
         self.material_dict = {}
@@ -579,7 +580,7 @@ class DXF2Plasmac:
                 points_dict[2] = {'seg': 2, 'start': (xs, ys), 'end': (xs, ys), 'cp': (xc, yc), 'r': r, 'g': 3}
                 self.sequences[layer]['lead-in'][path_num]['type'] = 'line'
             elif mode == 'spot':
-                r = 0.002 if self.units == 'imperial' else 0.5
+                r = 0.5 * self.scale
                 points_dict[0] = {'seg': 0, 'start': last_cut, 'end': (xc, yc)}
                 points_dict[1] = {'seg': 1, 'start': (xc, yc), 'end': (xc, yc)}
                 points_dict[2] = {'seg': 2, 'start': (xc, yc), 'end': (xc, yc), 'cp': (xc, yc), 'r': r, 'g': 0}

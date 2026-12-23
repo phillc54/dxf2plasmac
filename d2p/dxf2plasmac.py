@@ -396,7 +396,7 @@ class MainWindow(QMainWindow):
                 title,
                 message,
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes,
             )
             if response == QMessageBox.StandardButton.Yes:
                 units = 'metric'
